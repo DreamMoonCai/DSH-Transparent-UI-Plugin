@@ -179,6 +179,19 @@ dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#m
 
 网页端把 `desktop` 换成 `web`。
 
+### 从发布包安装
+
+不需要 git，也不需要 Node.js。两个文件都在 Releases 里：
+
+```sh
+# Windows：下载后直接跑，它会取最新 release、装包并登记 bundle
+powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/DSH-Transparent-UI-Plugin/releases/latest/download/install.ps1' -OutFile install.ps1; .\install.ps1 -Profile desktop"
+```
+
+也可以只下 `dsh-driftglass.tgz`，在 profile 目录里 `pnpm add <该文件>`，再把 `dsh-driftglass` 写进 `dsh.profile.bundles`。`install.ps1` 做的就是这两步。
+
+`dsh-driftglass` 声明了 `dsh.bundle.patch`，只装依赖不会生效——profile 必须把它列进 `dsh.profile.bundles`，它的补丁层才会被组合进来。
+
 ### 更新与卸载
 
 重装同一来源并重启 DSH 即可更新。保留 `#main` 就跟随分支；需要冻结版本时固定 tag 或 commit SHA。卸载时先关掉主题，再从**插件管理**移除插件；注入的图层和 CSS 会一起消失。

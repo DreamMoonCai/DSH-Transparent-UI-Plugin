@@ -179,6 +179,20 @@ dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#m
 
 For Web, replace `desktop` with `web`.
 
+### From a release package
+
+No git, no Node.js. Both files ride the Releases:
+
+```sh
+# Windows: download and run; it resolves the latest release, installs the
+# tarball and registers the bundle
+powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/DSH-Transparent-UI-Plugin/releases/latest/download/install.ps1' -OutFile install.ps1; .\install.ps1 -Profile desktop"
+```
+
+Or download `dsh-driftglass.tgz` alone, `pnpm add` it in the profile directory, and list `dsh-driftglass` in `dsh.profile.bundles` — which is exactly what `install.ps1` does.
+
+`dsh-driftglass` declares `dsh.bundle.patch`, so installing the dependency alone does nothing: the profile has to list it under `dsh.profile.bundles` for its patch layer to compose in.
+
 ### Updating and uninstalling
 
 Reinstall the same source and restart DSH to update. Keep `#main` to follow the branch, or pin a tag or commit SHA when you want a frozen build. To uninstall, turn the theme off first, then remove the plugin from **Plugin management**; the injected layer and its CSS go with it.

@@ -112,9 +112,17 @@ if ($bundles -contains $package) {
 } else {
     $bundles = @($bundles) + $package
     $json.dsh.profile | Add-Member -NotePropertyName bundles -NotePropertyValue $bundles -Force
-    # ConvertTo-Json writes one long line for deep trees; the file is machine
-    # owned, so depth is the only thing that matters here.
-    $json | ConvertTo-Json -Depth 20 | Set-Content -Path $manifest -Encoding UTF8
+    # The round-trip reflows the manifest, which is fine - DSH owns this file and
+    # reads it with a plain JSON parse. What matters is the write: Set-Content
+    # -Encoding UTF8 on PowerShell 5.1 prepends a BOM, and a BOM-ed manifest
+    # fails that parse. .NET with an explicit no-BOM encoder does not.
+    $body = $json | ConvertTo-Json -Depth 20
+    [System.IO.File]::WriteAllText($manifest, $body, (New-Object System.Text.UTF8Encoding($false)))
+    # Fail loudly rather than leave a manifest the host cannot read.
+    $check = [System.IO.File]::ReadAllText($manifest) | ConvertFrom-Json
+    if (@($check.dsh.profile.bundles) -notcontains $package) {
+        throw "could not register '$package' in $manifest - add it to dsh.profile.bundles by hand"
+    }
     Write-Host "      added '$package' to dsh.profile.bundles"
 }
 

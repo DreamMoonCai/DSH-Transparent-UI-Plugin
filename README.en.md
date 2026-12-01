@@ -161,7 +161,7 @@ Everything lives under **Settings → General → Appearance → Glass theme**. 
 3. Enter the source:
 
 ```text
-github:realhenrylan/DSH-Transparent-UI-Plugin#main
+github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
 ```
 
 4. Restart DSH.
@@ -174,7 +174,7 @@ The package is named `dsh-driftglass`. It is not published to npm; install it fr
 Use the terminal opened from the DSH Desktop tray:
 
 ```sh
-dsh plugin --profile desktop add github:realhenrylan/DSH-Transparent-UI-Plugin#main
+dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
 ```
 
 For Web, replace `desktop` with `web`.

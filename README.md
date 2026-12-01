@@ -161,7 +161,7 @@ Chromium 可以记住视频文件的授权；其他浏览器会回落到本地�
 3. 输入来源：
 
 ```text
-github:realhenrylan/DSH-Transparent-UI-Plugin#main
+github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
 ```
 
 4. 重启 DSH。
@@ -174,7 +174,7 @@ github:realhenrylan/DSH-Transparent-UI-Plugin#main
 使用从 DSH 桌面托盘打开的终端：
 
 ```sh
-dsh plugin --profile desktop add github:realhenrylan/DSH-Transparent-UI-Plugin#main
+dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
 ```
 
 网页端把 `desktop` 换成 `web`。

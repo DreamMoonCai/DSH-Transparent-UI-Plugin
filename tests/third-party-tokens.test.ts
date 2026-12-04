@@ -91,7 +91,12 @@ describe('the two variables a third-party pane reaches for', () => {
         rule.selector.includes('md-code-block') ||
         rule.selector.includes('dsh-timeline') ||
         rule.selector.includes("[class*='mainPanel'][data-global-panel]") ||
-        /\[data-(diff|read|terminal)\]/.test(rule.selector)
+                /\[data-(diff|read|terminal)\]/.test(rule.selector) ||
+        // A tool row's own body wrapper: the answer card, the details card and
+        // the io card all mount inside it, and every one of them asks the canvas
+        // token to mean "paint this plate". It is a transcript surface, the same
+        // class of scope as the diff/read/terminal cards.
+        rule.selector.includes("[data-tool]")
       if (scoped) continue
       expect(rule.body).not.toMatch(/--dsw-alias-bg-base:\s*transparent/)
     }

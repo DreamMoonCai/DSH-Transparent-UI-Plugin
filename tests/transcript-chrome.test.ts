@@ -47,18 +47,18 @@ afterEach(() => {
 describe('a tool result card takes the glass', () => {
   it('scopes through the row wrapper, not the shared `_root` stem', () => {
     // `_root` is shared: `cr4P6W_root` is a 24px line of bash text, so a bare
-    // `[class$='_root']` rule would draw a box around a sentence.
-    expect(code).toContain("[data-dsh-float] [data-tool] [class*='detailsBodyWrap'] [class$='_root']")
+    // `[class*='_root']` rule would draw a box around a sentence.
+    expect(code).toContain("[data-dsh-float] [data-tool] [class*='detailsBodyWrap'] [class*='_root']")
     expect(code).not.toMatch(/\[data-dsh-float\] \[data-tool\] \[class\$='_root'\]/)
   })
 
   it('clears the token that fills it', () => {
-    const body = blockOf("[data-dsh-float] [data-tool] [class*='detailsBodyWrap'] [class$='_root'] {")
+    const body = blockOf("[data-dsh-float] [data-tool] [class*='detailsBodyWrap'] [class*='_root'] {")
     expect(body).toContain('--dsw-alias-markdown-code-block: transparent')
   })
 
   it('gives it the frost, the highline and the blur', () => {
-    const body = blockOf("[data-dsh-float] [data-tool] [class*='detailsBodyWrap'] [class$='_root'] {")
+    const body = blockOf("[data-dsh-float] [data-tool] [class*='detailsBodyWrap'] [class*='_root'] {")
     expect(body).toMatch(/color-mix\(in srgb, rgb\(255 255 255\)/)
     expect(body).toContain('inset 0 1px 0')
     expect(body).toContain('backdrop-filter')
@@ -66,7 +66,7 @@ describe('a tool result card takes the glass', () => {
 
   it('has a dark counterpart', () => {
     const body = blockOf(
-      "[data-dsh-float] body[data-ds-dark-theme] [data-tool] [class*='detailsBodyWrap'] [class$='_root'] {"
+      "[data-dsh-float] body[data-ds-dark-theme] [data-tool] [class*='detailsBodyWrap'] [class*='_root'] {"
     )
     expect(body).toContain('rgb(226 236 250)')
   })
@@ -84,10 +84,10 @@ describe('the load-earlier pill takes the glass', () => {
     expect(body).toContain('backdrop-filter')
   })
 
-  it('dims the disabled state instead of dropping the plate', () => {
-    // Reaching the start of the history leaves the same pill disabled; a bare
-    // `button` would then fall back to the host's transparent reset.
-    expect(code).toContain('[data-dsh-float] [data-chat-history] > button:disabled')
+  it('leaves the disabled opacity to the host', () => {
+    // The host dims it with `opacity: .6` over the same fill; a second dimmed
+    // fill would say "not now" twice and read muddy on the glass.
+    expect(code).not.toContain('[data-dsh-float] [data-chat-history] > button:disabled')
   })
 
   it('keeps the hover readable on both schemes', () => {
@@ -128,5 +128,36 @@ describe('the surfaces leave the stock reset alone where they should', () => {
     // would restyle the titlebar chrome and every icon control with it.
     expect(code).not.toMatch(/\[data-dsh-float\] button \{/)
     expect(flat).not.toMatch(/\[data-dsh-float\] button\s*\{/)
+  })
+})
+
+describe('a deliverable file card takes the glass', () => {
+  it('keys off the host marker, not the hashed class', () => {
+    // `K5rwea_file` is build-hashed; `data-presented-file` is on the same div
+    // and is the host's own contract with its storefront.
+    expect(code).toContain('[data-dsh-float] [data-presented-file] {')
+  })
+
+  it('re-points both deliverable tokens', () => {
+    // The card reads `--deliverable-fill` / `-hover`, which the host aliases to
+    // `--dsw-alias-card-fill` (neutral-50) — opaque, so re-pointing the alias in
+    // scope is not enough.
+    const body = blockOf('[data-dsh-float] [data-presented-file] {')
+    expect(body).toMatch(/--deliverable-fill:/)
+    expect(body).toMatch(/--deliverable-hover:/)
+  })
+
+  it('lifts on hover through the hover token', () => {
+    expect(code).toContain('[data-dsh-float] [data-presented-file]:hover')
+  })
+})
+
+describe('a question tool\'s card keeps its own frame', () => {
+  it('clears the canvas token the host fills it with', () => {
+    // `.card` paints `--dsw-alias-bg-base`; the host also draws a hairline
+    // around it, so only the fill is taken away.
+    const body = blockOf("[data-dsh-float] [data-tool] [class*='bodyWrap'] {")
+    expect(body).toContain('--dsw-alias-bg-base: transparent')
+    expect(body).not.toMatch(/(^|[\s;])background\s*:/)
   })
 })

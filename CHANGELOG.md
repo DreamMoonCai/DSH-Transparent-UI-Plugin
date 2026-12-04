@@ -13,6 +13,17 @@
   release inside one flight, which armed a second timer that the first one then
   gutted. Both now go through one `cancelSettle`, called from the paint that
   re-applies the press and from `easeBack` itself.
+- Put the transcript's own chrome on the glass. A tool result card, the
+  load-earlier pill, the attachment tiles, a deliverable's file cards and a
+  question tool's answer card all sit directly on the page, so nothing above
+  them supplied the material and each painted a host token as-is:
+  `--dsw-alias-markdown-code-block` (bluish-50) for the details card,
+  `--dsw-specific-input-major` (bluish-00) for the tiles,
+  `--dsw-alias-card-fill` (neutral-50) for the deliverable, and the canvas
+  colour for the answer card. The load-earlier pill had the opposite problem —
+  the host fills it with `--dsw-alias-interactive-bg-hover-solid`, so it read as
+  a grey capsule rather than as a plate. Each takes the frost, the highline and
+  the blur; the shapes, the padding and the host's own geometry stay put.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

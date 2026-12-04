@@ -127,7 +127,12 @@ describe('a third-party pane inside the workbench card', () => {
         // layout sets `data-global-panel` only while `activePanelId !== null`.
         // It is a page scope, not the canvas.
         selector.includes("[class*='mainPanel'][data-global-panel]") ||
-        /\[data-(diff|read|terminal)\]/.test(selector)
+                /\[data-(diff|read|terminal)\]/.test(selector) ||
+        // A tool row's own body wrapper: the answer card, the details card and
+        // the io card all mount inside it, and every one of them asks the canvas
+        // token to mean "paint this plate". It is a transcript surface, the same
+        // class of scope as the diff/read/terminal cards.
+        selector.includes("[data-tool]")
       expect(scoped, `unscoped canvas clear: ${selector}`).toBe(true)
       expect(selector).toContain('[data-dsh-float]')
       expect(selector).not.toContain('[data-dsh-compat]')

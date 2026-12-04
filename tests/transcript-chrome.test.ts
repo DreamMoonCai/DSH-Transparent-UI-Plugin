@@ -161,3 +161,36 @@ describe('a question tool\'s card keeps its own frame', () => {
     expect(body).not.toMatch(/(^|[\s;])background\s*:/)
   })
 })
+
+describe('the turn trigger card takes the glass', () => {
+  it('keys off the host marker on the section', () => {
+    // `hSzSIW_root` is build-hashed and the file carries two more variants of
+    // the same stem across releases; `data-turn-trigger` is written by the host
+    // on the `<section>` itself.
+    expect(code).toContain('[data-dsh-float] [data-turn-trigger] {')
+  })
+
+  it('re-points the trigger token the host aliases', () => {
+    // The host fills it with `--dsw-alias-turn-trigger-bg`, which the theme
+    // aliases to `--dsw-alias-markdown-code-block` (bluish-50) — re-pointing the
+    // alias alone would be inherited by every code block as well.
+    const body = blockOf('[data-dsh-float] [data-turn-trigger] {')
+    expect(body).toMatch(/--dsw-alias-turn-trigger-bg:/)
+    expect(body).toMatch(/--dsw-alias-turn-trigger-bg-hover:/)
+  })
+
+  it('keeps hover and the open state on the host clock', () => {
+    // Both states repaint through the same token, so they follow the re-pointed
+    // value without a rule of their own.
+    expect(code).toContain('[data-dsh-float] [data-turn-trigger]:hover')
+    expect(code).toContain('[data-dsh-float] body[data-ds-dark-theme] [data-turn-trigger]')
+  })
+
+  it('leaves the body\'s scroll container alone', () => {
+    // The body caps at 240px and scrolls; a plate on it would be a second slab
+    // on top of the card's own.
+    const body = blockOf('[data-dsh-float] [data-turn-trigger] {')
+    expect(body).not.toMatch(/(^|[\s;])max-height\s*:/)
+    expect(body).not.toMatch(/(^|[\s;])overflow\s*:/)
+  })
+})

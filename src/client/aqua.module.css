@@ -2939,6 +2939,48 @@ html[data-dsh-float][data-dsh-aqua-wallpaper][data-dsh-aqua-media='video'] body[
     0 1px 3px rgba(2, 6, 14, 0.3);
 }
 
+/* ---------- The turn trigger card.
+
+   Every turn opened by something other than a typed message — a subagent
+   reporting back, a scheduled task, a webhook — prints a rounded card at the top
+   of the turn with a header button and a collapsible body. `TurnTriggerNodeView`
+   fills it with `--dsw-alias-turn-trigger-bg`, which the theme aliases to
+   `--dsw-alias-markdown-code-block` (bluish-50), so it landed as a pale opaque
+   box: the screenshot that raised this was 「子智能体执行失败」 sitting as a white
+   slab under the turn's failed-request row.
+
+   The hook is `data-turn-trigger` on the `<section>` itself; the class is
+   build-hashed and the attribute is the host's own. Hover and the open state are
+   left to the host — both repaint through the same token, which is re-pointed
+   here, so they stay consistent without a second rule.
+
+   The body's `max-height: 240px` scroll container keeps its own geometry; only
+   the plate changes. ---------- */
+[data-dsh-float] [data-turn-trigger] {
+  --dsw-alias-turn-trigger-bg: color-mix(in srgb, rgb(255 255 255) calc(30% * var(--dsh-aqua-frost, 1)), transparent);
+  --dsw-alias-turn-trigger-bg-hover: color-mix(in srgb, rgb(255 255 255) calc(46% * var(--dsh-aqua-frost, 1)), transparent);
+  border-color: rgba(19, 45, 83, 0.12);
+  background: var(--dsw-alias-turn-trigger-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 14px) * 0.5));
+}
+
+[data-dsh-float] [data-turn-trigger]:hover {
+  background: var(--dsw-alias-turn-trigger-bg-hover);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-turn-trigger] {
+  --dsw-alias-turn-trigger-bg: color-mix(in srgb, rgb(226 236 250) calc(7% * var(--dsh-aqua-frost, 1)), transparent);
+  --dsw-alias-turn-trigger-bg-hover: color-mix(in srgb, rgb(226 236 250) calc(12% * var(--dsh-aqua-frost, 1)), transparent);
+  border-color: rgba(148, 180, 220, 0.14);
+  background: var(--dsw-alias-turn-trigger-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
 /* ---------- The inline code chip.
 
    Every `like this` in the transcript is `:not(pre) > code` inside the markdown

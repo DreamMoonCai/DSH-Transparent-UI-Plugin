@@ -24,6 +24,11 @@
   the host fills it with `--dsw-alias-interactive-bg-hover-solid`, so it read as
   a grey capsule rather than as a plate. Each takes the frost, the highline and
   the blur; the shapes, the padding and the host's own geometry stay put.
+- Put the turn trigger card on the glass. Every turn opened by a subagent report,
+  a schedule or a webhook prints a card at its head, and `TurnTriggerNodeView`
+  fills it with `--dsw-alias-turn-trigger-bg` (bluish-50), so 「子智能体执行失败」
+  arrived as a white slab under the failed-request row. Keyed on the host's
+  `data-turn-trigger`; hover and the open state follow the same re-pointed token.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

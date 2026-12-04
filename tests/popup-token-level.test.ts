@@ -114,9 +114,21 @@ describe('a menu keeps one plate, not two', () => {
   })
 
   it('leaves a self-painted list alone only when it is the primitive', () => {
-    // The exclusion is an attribute, so a plugin menu (the proxy picker is a
-    // bare `role='listbox'`) still takes the rule below.
-    expect(flat).toContain("[data-dsh-float] [role='listbox']:not([class*='backdrop'])")
+    // Two exclusions, for two different shapes. `[class*='backdrop']` is the
+    // image viewer's mask. `[data-menu-material] *` is the slash-command list:
+    // that menu is a `MenuSurface` painting itself on its own rounded layer,
+    // and its INNER scroll container is the `role='listbox'` — a square box. A
+    // plate on the inner box is square while the surface's shadow stays round,
+    // which is exactly the "square fill, rounded shadow" look.
+    const at = flat.indexOf("[data-dsh-float] [role='listbox']:not([data-menu-material] *)")
+    expect(at).toBeGreaterThan(-1)
+    expect(flat.slice(at, at + 160)).toContain("[class*='backdrop']")
+  })
+
+  it('still answers a plugin picker that is a bare listbox', () => {
+    // The proxy page's mode list is a `position: fixed` `role='listbox'` with no
+    // primitive around it, so the exclusion must not reach it.
+    expect(flat).toContain("[data-dsh-float] [role='listbox']:not([data-menu-material] *)")
   })
 })
 

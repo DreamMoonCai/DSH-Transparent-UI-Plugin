@@ -37,6 +37,18 @@
   band stayed a second plate. It now keys off the layout's own
   `data-composer-dock`, and the fused rule no longer forces `display: block` on
   the band — that was right for the single text row and stacks the pills.
+- Stop painting a square plate inside the rounded menu. The slash-command list
+  is a `MenuSurface` that paints itself on its own layer at `--dsw-radius-lg`,
+  and its inner scroll container is the `role='listbox'` — a square box. The
+  listbox rule put a 62% square fill over the rounded surface, so the fill was
+  square while the shadow, which belongs to the surface, stayed round. The
+  listbox rule now skips anything inside `[data-menu-material]`.
+- Skin the checkbox. The host draws one with `appearance: none` on a flat white
+  `--dsw-alias-bg-layer-1` square; third-party plugins use a native box with
+  `accent-color`, which nothing styled at all. Both get a frosted well, a top
+  highline, an inset lip, the brand ink on check and a masked tick — the tick
+  is a background image because `appearance: none` removes the platform one.
+  The primitive's own `<span class=mark>` is hidden so there is only one.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

@@ -3418,18 +3418,114 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
    all. `position: fixed` is part of the selector on purpose: it is what makes
    them float over the glass rather than sit in it, and it keeps the settings
    sheet — also a `role='dialog'`, but a large centred plate — on the sheet
-   recipe instead of the menu one. */
+   recipe instead of the menu one.
+
+   `[data-menu-material] *` is load-bearing, and it is the slash-command list
+   that proved it. That menu is a `MenuSurface` (which paints itself on its own
+   `::before` layer, at `--dsw-radius-lg`) whose INNER scroll container is the
+   `role='listbox'` — a square box with no radius. Painting the listbox put a
+   square 62% plate over a rounded surface, so the fill was square while the
+   shadow, which belongs to the surface, stayed rounded. The material layer
+   already answers the tokens, so the list inside it needs nothing. */
 [data-dsh-float] [role='dialog'][style*='position-anchor']:not([class*='backdrop']),
 [data-dsh-float] [role='dialog'][style*='positionAnchor']:not([class*='backdrop']),
-[data-dsh-float] [role='listbox']:not([class*='backdrop']) {
+[data-dsh-float] [role='listbox']:not([data-menu-material] *):not([class*='backdrop']) {
   background: color-mix(in srgb, rgb(255 255 255) calc(62% * var(--dsh-aqua-frost, 1)), transparent);
   backdrop-filter: blur(var(--dsh-aqua-blur, 14px));
 }
 
 [data-dsh-float] body[data-ds-dark-theme] [role='dialog'][style*='position-anchor']:not([class*='backdrop']),
 [data-dsh-float] body[data-ds-dark-theme] [role='dialog'][style*='positionAnchor']:not([class*='backdrop']),
-[data-dsh-float] body[data-ds-dark-theme] [role='listbox']:not([class*='backdrop']) {
+[data-dsh-float] body[data-ds-dark-theme] [role='listbox']:not([data-menu-material] *):not([class*='backdrop']) {
   background: color-mix(in srgb, rgb(28 32 42) calc(68% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
+/* ---------- Checkboxes.
+
+   The host draws one with `appearance: none` and a fill of
+   `--dsw-alias-bg-layer-1` (`#FFFFFF`) over a 0.5px hairline, so it landed as a
+   flat white square with a 4px radius — the hard white chip in the archive
+   manager's list. Third-party plugins do it differently again: the archive
+   manager uses a native checkbox with `accent-color`, which `appearance: none`
+   here takes over, and its tick has to come from somewhere.
+
+   Both shapes are answered in one place: a frosted well (fill + top highline +
+   an inset shadow that reads as the well's lip), the brand ink on check, and a
+   masked tick drawn as a background image so it appears for the native control
+   too. The host's sibling `<span class=mark>` is hidden when present — it
+   already draws a tick, and two ticks is one too many.
+
+   Geometry stays the host's 16px box; only `border-radius` moves, from the 4px
+   `--dsw-radius-xs` to 5px, because a frosted well at 4px reads as a plain
+   square while the panes around it are 16–24px. ---------- */
+[data-dsh-float] [class*='checkbox'] input[type='checkbox'],
+[data-dsh-float] input[type='checkbox'][class*='checkbox'] {
+  appearance: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  border: 1px solid rgba(19, 45, 83, 0.24);
+  border-radius: 5px;
+  background-color: color-mix(in srgb, rgb(255 255 255) calc(46% * var(--dsh-aqua-frost, 1)), transparent);
+  background-image: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 2px rgba(19, 45, 83, 0.08);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+[data-dsh-float] [class*='checkbox'] input[type='checkbox']:hover:not(:disabled),
+[data-dsh-float] input[type='checkbox'][class*='checkbox']:hover:not(:disabled) {
+  background-color: color-mix(in srgb, rgb(255 255 255) calc(62% * var(--dsh-aqua-frost, 1)), transparent);
+  border-color: rgba(19, 45, 83, 0.32);
+}
+
+[data-dsh-float] [class*='checkbox'] input[type='checkbox']:checked,
+[data-dsh-float] input[type='checkbox'][class*='checkbox']:checked {
+  border-color: var(--dsw-alias-brand-primary);
+  background-color: var(--dsw-alias-brand-primary);
+  /* The tick, as a mask-shaped background so it renders on the native control
+     too. `currentColor` is unusable here (a background image has no colour), so
+     the stroke is the contrast ink the host uses on a filled control. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M2.4 6.3 4.9 8.8 9.6 3.6'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1px 3px rgba(19, 45, 83, 0.18);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [class*='checkbox'] input[type='checkbox'],
+[data-dsh-float] body[data-ds-dark-theme] input[type='checkbox'][class*='checkbox'] {
+  border-color: rgba(148, 180, 220, 0.28);
+  background-color: color-mix(in srgb, rgb(226 236 250) calc(9% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 2px rgba(2, 6, 14, 0.28);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [class*='checkbox'] input[type='checkbox']:hover:not(:disabled),
+[data-dsh-float] body[data-ds-dark-theme] input[type='checkbox'][class*='checkbox']:hover:not(:disabled) {
+  background-color: color-mix(in srgb, rgb(226 236 250) calc(15% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [class*='checkbox'] input[type='checkbox']:checked,
+[data-dsh-float] body[data-ds-dark-theme] input[type='checkbox'][class*='checkbox']:checked {
+  border-color: var(--dsw-alias-brand-primary);
+  background-color: var(--dsw-alias-brand-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23162130' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M2.4 6.3 4.9 8.8 9.6 3.6'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 3px rgba(2, 6, 14, 0.4);
+}
+
+/* The host draws its own tick for the primitive; ours is already in the box. */
+[data-dsh-float] [class*='checkbox'] [class*='mark'] {
+  display: none;
 }
 
 /* ---------- Dialogs keep their native token surface (bg-layer-2) and radius;

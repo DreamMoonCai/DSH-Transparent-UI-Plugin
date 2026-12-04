@@ -60,7 +60,7 @@ describe('the popups that are not role=menu get the same plate', () => {
     expect(at).toBeGreaterThan(-1)
     const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
     expect(body).toMatch(/backdrop-filter:\s*blur\(var\(--dsh-aqua-blur, 14px\)\)/)
-    expect(flat).toMatch(/\[data-dsh-float\] \[role='listbox'\]:not\(\[class\*='backdrop'\]\) \{/)
+    expect(flat).toMatch(/\[data-dsh-float\] \[role='listbox'\]:not\(\[data-menu-material\] \*\):not\(\[class\*='backdrop'\]\) \{/)
   })
 
   it('is keyed off the inline anchor, which is what a popup has and a sheet does not', () => {
@@ -134,5 +134,54 @@ describe('a popup takes the press but never the glow', () => {
     expect(flat).toMatch(
       /\[data-dsh-float\]\[data-dsh-aqua-press\] \[data-dsh-aqua-pressable\] \{[\s\S]{0,160}transition: transform 0\.3s/
     )
+  })
+})
+
+describe('a checkbox reads as a well in the glass', () => {
+  it('takes over the native control, which the accent-color route never styled', () => {
+    // The host's primitive already uses `appearance: none`; the archive manager
+    // uses `accent-color` on a native box, so nothing gave it a material.
+    expect(flat).toContain("[class*='checkbox'] input[type='checkbox']")
+    expect(flat).toMatch(/appearance:\s*none/)
+  })
+
+  it('carries the frost, the lip and the highline', () => {
+    const at = flat.indexOf("[data-dsh-float] [class*='checkbox'] input[type='checkbox']")
+    expect(at).toBeGreaterThan(-1)
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/background-color:\s*color-mix\(/)
+    expect(body).toMatch(/inset 0 1px 0/)
+    expect(body).toMatch(/inset 0 -1px 2px/)
+  })
+
+  it('draws the tick itself, because a native box has none left', () => {
+    // `appearance: none` removes the platform tick, so the checked state has to
+    // paint one. It is a background image rather than a mask so the same rule
+    // covers the primitive's own `<span class=mark>`.
+    const at = flat.indexOf("[class*='checkbox'] input[type='checkbox']:checked")
+    expect(at).toBeGreaterThan(-1)
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/background-image:\s*url\("data:image\/svg\+xml/)
+  })
+
+  it('hides the tick the primitive draws itself, so there is only one', () => {
+    expect(flat).toContain("[data-dsh-float] [class*='checkbox'] [class*='mark']")
+  })
+
+  it('leaves the 16px box and the label layout to the host', () => {
+    const at = flat.indexOf("[data-dsh-float] [class*='checkbox'] input[type='checkbox']")
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/width:\s*16px/)
+    expect(body).toMatch(/height:\s*16px/)
+    expect(body).not.toMatch(/(^|[\s;])gap\s*:/)
+    expect(body).not.toMatch(/(^|[\s;])font-size\s*:/)
+  })
+
+  it('has a dark counterpart with an inverted tick', () => {
+    const at = flat.indexOf("body[data-ds-dark-theme] [class*='checkbox'] input[type='checkbox']")
+    expect(at).toBeGreaterThan(-1)
+    const checked = flat.indexOf("body[data-ds-dark-theme] [class*='checkbox'] input[type='checkbox']:checked")
+    expect(checked).toBeGreaterThan(-1)
+    expect(flat.slice(checked, checked + 700)).toContain('%23162130')
   })
 })

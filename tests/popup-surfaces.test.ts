@@ -185,3 +185,63 @@ describe('a checkbox reads as a well in the glass', () => {
     expect(flat.slice(checked, checked + 700)).toContain('%23162130')
   })
 })
+
+describe('a ticked checkbox keeps its ink under the pointer', () => {
+  it('scopes the hover wash to the unchecked state', () => {
+    // The hover rule carries one more pseudo-class than `:checked`, so it won:
+    // hovering a ticked box repainted the pale wash under the white tick and the
+    // box went blank.
+    expect(flat).toContain(":hover:not(:disabled):not(:checked)")
+  })
+
+  it('answers the pointer on a ticked box by lifting the ring, not the fill', () => {
+    const at = flat.indexOf("input[type='checkbox']:checked:hover:not(:disabled)")
+    expect(at).toBeGreaterThan(-1)
+    const body = flat.slice(at, flat.indexOf('}', at) + 1)
+    expect(body).toMatch(/border-color:/)
+    // No background-color: the fill has to stay the brand ink.
+    expect(body).not.toMatch(/background-color:/)
+  })
+
+  it('has a dark counterpart', () => {
+    expect(flat).toContain(
+      "body[data-ds-dark-theme] [class*='checkbox'] input[type='checkbox']:checked:hover:not(:disabled)"
+    )
+  })
+})
+
+describe('the scroll-to-bottom pill', () => {
+  it('keys off the class stem, because the host writes no attribute here', () => {
+    expect(flat).toContain("[data-dsh-float] button[class*='toBottom']")
+  })
+
+  it('takes the sheet material instead of the opaque floating fill', () => {
+    const at = flat.indexOf("[data-dsh-float] button[class*='toBottom'] {")
+    expect(at).toBeGreaterThan(-1)
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/background:\s*color-mix\(/)
+    expect(body).toMatch(/backdrop-filter:/)
+    expect(body).toMatch(/inset 0 1px 0/)
+  })
+
+  it('leaves the 34px circle and the pill radius to the host', () => {
+    const at = flat.indexOf("[data-dsh-float] button[class*='toBottom'] {")
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).not.toMatch(/(^|[\s;])width\s*:/)
+    expect(body).not.toMatch(/(^|[\s;])height\s*:/)
+    expect(body).not.toMatch(/(^|[\s;])border-radius\s*:/)
+  })
+
+  it('scopes to the button, so the slot keeps its pointer-events: none', () => {
+    // `toBottomSlot` is the container. Painting it would make the strip above the
+    // composer eat the pointer over the glass.
+    // A rule that STARTS with the bare attribute would hit the slot too.
+    expect(flat).not.toMatch(/(^|[,{}\s])\[data-dsh-float\] \[class\*='toBottom'\] \{/)
+    expect(flat).toContain("[data-dsh-float] button[class*='toBottom']")
+  })
+
+  it('has a dark counterpart and a pressed state', () => {
+    expect(flat).toContain("[data-dsh-float] body[data-ds-dark-theme] button[class*='toBottom']")
+    expect(flat).toContain("[data-dsh-float] button[class*='toBottom']:active:not(:disabled)")
+  })
+})

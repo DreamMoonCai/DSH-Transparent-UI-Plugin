@@ -49,6 +49,17 @@
   highline, an inset lip, the brand ink on check and a masked tick — the tick
   is a background image because `appearance: none` removes the platform one.
   The primitive's own `<span class=mark>` is hidden so there is only one.
+- Keep a ticked checkbox ticked under the pointer. The hover rule carries one
+  more pseudo-class than `:checked`, so it won: hovering a ticked box repainted
+  the pale wash underneath the white tick and the box went blank. The hover fill
+  is scoped to `:not(:checked)` now, and a ticked box answers the pointer by
+  brightening its own ring so the ink — and the tick — stay.
+- Put the scroll-to-bottom pill on the glass. It floats at the composer's top
+  right when the transcript stops following the tail, painted
+  `--dsw-alias-button-floating-fill` (bluish-00) over
+  `--dsw-elevation-panel`, so it read as a paper disc over the water. Keyed on
+  the `toBottom` class stem, because the host writes no attribute here; the 34px
+  circle, the pill radius and the hover transition stay the host's.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

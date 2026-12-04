@@ -1,13 +1,13 @@
 # Driftglass installer (Windows). The one-liner that needs no clone and no build:
 #
-#   dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
+#   dsh plugin --profile desktop add github:DreamMoonCai/dsh-driftglass#main
 #
 # This script is the release-package path: it downloads the prebuilt tarball from
 # a GitHub Release and installs it into a profile, so no git and no Node.js are
 # required on the target machine.
 #
 # One command (from any directory):
-#   powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/DSH-Transparent-UI-Plugin/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
+#   powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/dsh-driftglass/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
 #
 # What it does:
 #   1. resolve the release to install (latest by default, or -Version)
@@ -27,7 +27,7 @@ param(
     [string]$Version = 'latest',
     [string]$DshHome = $env:DSH_HOME,
     [string]$Profile = 'desktop',
-    [string]$Repo = 'DreamMoonCai/DSH-Transparent-UI-Plugin',
+    [string]$Repo = 'DreamMoonCai/dsh-driftglass',
     [switch]$SkipDsh
 )
 

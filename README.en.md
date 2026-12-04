@@ -18,7 +18,7 @@ English | [中文](README.md)
 
 *Screenshots are from this project. DSH's own copy follows your locale.*
 
-Driftglass is the end of a fork chain: [WYH66666666's Aqua v1.3.0](https://github.com/WYH66666666/DSH-Transparent-UI-Plugin) → v1.5.0 maintained by [realhenrylan](https://github.com/realhenrylan/DSH-Transparent-UI-Plugin) → [this repository](https://github.com/DreamMoonCai/DSH-Transparent-UI-Plugin). The two tables below cover the two links: the first is what this fork adds on top of v1.5.0, the second is what realhenrylan added on top of the original Aqua v1.3.0.
+Driftglass is the end of a fork chain: [WYH66666666's Aqua v1.3.0](https://github.com/WYH66666666/DSH-Transparent-UI-Plugin) → v1.5.0 maintained by [realhenrylan](https://github.com/realhenrylan/DSH-Transparent-UI-Plugin) → [this repository](https://github.com/DreamMoonCai/dsh-driftglass). The two tables below cover the two links: the first is what this fork adds on top of v1.5.0, the second is what realhenrylan added on top of the original Aqua v1.3.0.
 
 ## What this fork changes since v1.5.0
 
@@ -161,7 +161,7 @@ Everything lives under **Settings → General → Appearance → Glass theme**. 
 3. Enter the source:
 
 ```text
-github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
+github:DreamMoonCai/dsh-driftglass#main
 ```
 
 4. Restart DSH.
@@ -174,7 +174,7 @@ The package is named `dsh-driftglass`. It is not published to npm; install it fr
 Use the terminal opened from the DSH Desktop tray:
 
 ```sh
-dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
+dsh plugin --profile desktop add github:DreamMoonCai/dsh-driftglass#main
 ```
 
 For Web, replace `desktop` with `web`.
@@ -186,7 +186,7 @@ No git, no Node.js. Both files ride the Releases:
 ```sh
 # Windows: download and run; it resolves the latest release, installs the
 # tarball and registers the bundle
-powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/DSH-Transparent-UI-Plugin/releases/latest/download/install.ps1' -OutFile install.ps1; .\install.ps1 -Profile desktop"
+powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/dsh-driftglass/releases/latest/download/install.ps1' -OutFile install.ps1; .\install.ps1 -Profile desktop"
 ```
 
 Or download `dsh-driftglass.tgz` alone, `pnpm add` it in the profile directory, and list `dsh-driftglass` in `dsh.profile.bundles` — which is exactly what `install.ps1` does.

@@ -18,7 +18,7 @@
 
 *截图来自本项目的实际界面；DSH 自身文案跟随你的语言设置。*
 
-Driftglass 是一个 fork 链的末端：[WYH66666666 的 Aqua v1.3.0](https://github.com/WYH66666666/DSH-Transparent-UI-Plugin) → [realhenrylan](https://github.com/realhenrylan/DSH-Transparent-UI-Plugin) 维护的 v1.5.0 → [本仓](https://github.com/DreamMoonCai/DSH-Transparent-UI-Plugin)。下面两张表分别说明这条链上的两段：第一张是本仓相对 v1.5.0 做了什么，第二张是 realhenrylan 相对原始 Aqua v1.3.0 做了什么。
+Driftglass 是一个 fork 链的末端：[WYH66666666 的 Aqua v1.3.0](https://github.com/WYH66666666/DSH-Transparent-UI-Plugin) → [realhenrylan](https://github.com/realhenrylan/DSH-Transparent-UI-Plugin) 维护的 v1.5.0 → [本仓](https://github.com/DreamMoonCai/dsh-driftglass)。下面两张表分别说明这条链上的两段：第一张是本仓相对 v1.5.0 做了什么，第二张是 realhenrylan 相对原始 Aqua v1.3.0 做了什么。
 
 ## 相对 v1.5.0 的改动
 
@@ -161,7 +161,7 @@ Chromium 可以记住视频文件的授权；其他浏览器会回落到本地�
 3. 输入来源：
 
 ```text
-github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
+github:DreamMoonCai/dsh-driftglass#main
 ```
 
 4. 重启 DSH。
@@ -174,7 +174,7 @@ github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
 使用从 DSH 桌面托盘打开的终端：
 
 ```sh
-dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#main
+dsh plugin --profile desktop add github:DreamMoonCai/dsh-driftglass#main
 ```
 
 网页端把 `desktop` 换成 `web`。
@@ -185,7 +185,7 @@ dsh plugin --profile desktop add github:DreamMoonCai/DSH-Transparent-UI-Plugin#m
 
 ```sh
 # Windows：下载后直接跑，它会取最新 release、装包并登记 bundle
-powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/DSH-Transparent-UI-Plugin/releases/latest/download/install.ps1' -OutFile install.ps1; .\install.ps1 -Profile desktop"
+powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/DreamMoonCai/dsh-driftglass/releases/latest/download/install.ps1' -OutFile install.ps1; .\install.ps1 -Profile desktop"
 ```
 
 也可以只下 `dsh-driftglass.tgz`，在 profile 目录里 `pnpm add <该文件>`，再把 `dsh-driftglass` 写进 `dsh.profile.bundles`。`install.ps1` 做的就是这两步。

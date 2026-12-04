@@ -245,3 +245,67 @@ describe('the scroll-to-bottom pill', () => {
     expect(flat).toContain("[data-dsh-float] button[class*='toBottom']:active:not(:disabled)")
   })
 })
+
+describe('the composer\'s two round controls', () => {
+  it('lifts the "+" above the host hover fill', () => {
+    // The host writes `.add:hover:not(:disabled)` at (0,3,0). The old rule was
+    // `[data-dsh-float] [data-dsh-add]` at (0,2,0), so the resting state was
+    // glass and hovering snapped the bead back to the opaque wash. The rule now
+    // carries `[data-dsh-inputbar]` and `button`, at (0,3,1) / (0,4,1).
+    const at = flat.indexOf("[data-dsh-float] [data-dsh-inputbar] button[data-dsh-add]")
+    expect(at).toBeGreaterThan(-1)
+    expect(flat).toContain("[data-dsh-float] [data-dsh-inputbar] button[data-dsh-add]:hover:not(:disabled)")
+  })
+
+  it('keeps the "+" bead frosted rather than opaque on hover', () => {
+    const at = flat.indexOf("[data-dsh-float] [data-dsh-inputbar] button[data-dsh-add]:hover:not(:disabled)")
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/background:\s*color-mix\(/)
+  })
+
+  it('tints the action button instead of leaving it solid blue', () => {
+    // `.primary` is one control with three glyphs: send, continue, stop.
+    const at = flat.indexOf("[data-dsh-float] [data-composer-card] button[class*='_primary']")
+    expect(at).toBeGreaterThan(-1)
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/background:\s*color-mix\(/)
+    expect(body).toMatch(/backdrop-filter:/)
+  })
+
+  it('keeps the host hue rather than the brand ink', () => {
+    // `--dsw-alias-brand-primary` is bluish-1000 (near-navy). Tinting the disc
+    // with it would turn the one saturated accent on the page into a grey-blue
+    // smudge; the host paints this control with `--dsw-alias-button-info-fill`
+    // (#4176e6), so that is what the tint is built from.
+    const at = flat.indexOf("[data-dsh-float] [data-composer-card] button[class*='_primary']")
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toContain('--dsw-alias-button-info-fill')
+    expect(body).not.toContain('--dsw-alias-brand-primary')
+  })
+
+  it('takes the brand hue as the glyph colour, so the arrow stays visible', () => {
+    // The host sets `color: var(--dsw-alias-label-on-color)` — white — on a blue
+    // disc. On a pale tint a white arrow disappears.
+    const at = flat.indexOf("[data-dsh-float] [data-composer-card] button[class*='_primary']")
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/color:\s*var\(--dsw-alias-button-info-fill\)/)
+  })
+
+  it('leaves the 32px circle to the host on both', () => {
+    for (const needle of [
+      "[data-dsh-float] [data-dsh-inputbar] button[data-dsh-add] {",
+      "[data-dsh-float] [data-composer-card] button[class*='_primary'] {",
+    ]) {
+      const at = flat.indexOf(needle)
+      const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+      expect(body, needle).not.toMatch(/(^|[\s;])width\s*:/)
+      expect(body, needle).not.toMatch(/(^|[\s;])height\s*:/)
+      expect(body, needle).not.toMatch(/(^|[\s;])border-radius\s*:/)
+    }
+  })
+
+  it('has dark counterparts for both', () => {
+    expect(flat).toContain("body[data-ds-dark-theme] [data-dsh-inputbar] button[data-dsh-add]")
+    expect(flat).toContain("body[data-ds-dark-theme] [data-composer-card] button[class*='_primary']")
+  })
+})

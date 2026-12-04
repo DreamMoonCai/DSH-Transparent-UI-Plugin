@@ -60,6 +60,16 @@
   `--dsw-elevation-panel`, so it read as a paper disc over the water. Keyed on
   the `toBottom` class stem, because the host writes no attribute here; the 34px
   circle, the pill radius and the hover transition stay the host's.
+- Stop the "+" bead snapping solid under the pointer. The host writes
+  `.add:not(:disabled)` at (0,1,0) and `.add:hover:not(:disabled)` at (0,3,0),
+  while the skin's rule sat at (0,2,0): the resting state was frosted and the
+  hover state fell back to the opaque `--dsw-alias-interactive-bg-hover-solid`
+  wash. Adding `[data-dsh-inputbar]` and `button` lifts it to (0,3,1) / (0,4,1).
+- Bring the send / continue / stop button into the glass. It was the one
+  saturated disc on the page — `background: var(--dsw-alias-button-info-fill)`
+  (#4176e6) with a white glyph. It keeps the hue as a frost-scaled tint over the
+  card rather than a solid fill, takes the hue as its glyph colour so the arrow
+  stays visible on a pale disc, and rides the same rules for all three glyphs.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

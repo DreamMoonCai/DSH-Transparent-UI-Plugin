@@ -1,6 +1,22 @@
 # Changelog
 
+## Unreleased
+- Animate the release of a popup. Cards glide home on a 300ms bezier and the
+  popups did not: `endPress` disabled the transition and dropped the inline
+  transform in one frame. Leaving a menu is the same gesture as leaving a card,
+  so it now writes the neutral transform and drops the inline one after
+  `SETTLE_MS`, with `isConnected` guarding a node the opener already removed.
+- Stop a fast hand from cutting the release short. The release is a neutral
+  transform plus a timer that removes the inline one, and two paths never
+  cancelled that timer: coming back over the same pane, which raises no
+  `pointerover` because the event target is the pane's own wrapper, and a second
+  release inside one flight, which armed a second timer that the first one then
+  gutted. Both now go through one `cancelSettle`, called from the paint that
+  re-applies the press and from `easeBack` itself.
+- Declare the repository topics and package keywords. The storefront and npm
+  both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.
+
 ## v1.6.4
 - Bring the task dock onto the glass. The section carrying `data-testid=todo-panel` sits on the same seat as the queued-message dock, directly above the composer, and the host paints its root with `var(--dsw-specific-menu)` - the menu family's 70% white, tuned to sit over arbitrary page content - plus `var(--dsw-menu-backdrop-filter)`. Over the composer's own glass that read as another pale slab stacked on the card. It takes the card material, the same lift and the same shoulders as the fused slab under it, keyed on the host's `data-testid` because the module class is build-hashed.
 - Press a pane by rotation only. The press used to grow a pane by 1% on top of the rotation, and that scale is the one term that expands it in all four directions at once: independent of where the pointer is, and unclampable by the room a pane has. Growing past the pane's own box is what made an `overflow: auto` ancestor grow a scrollbar beside the card, so the growth is gone and `TILT_LIFT_BUDGET` still holds the rotation inside the frame. Custom scrollbar parts are also drawn WITH the up and down arrow buttons, which the native overlay bar never shows, so those are suppressed.

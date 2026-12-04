@@ -2754,6 +2754,102 @@ html[data-dsh-float][data-dsh-aqua-wallpaper][data-dsh-aqua-media='video'] body[
   background: color-mix(in srgb, rgb(226 236 250) calc(6% * var(--dsh-aqua-frost, 1)), transparent);
 }
 
+/* ---------- The transcript's own chrome.
+
+   Three small surfaces sit directly on the page rather than inside a card, so
+   nothing above them supplied the material and each one painted a host token
+   straight onto the glass.
+
+   The details card a tool result opens into is `ToolDetails`: a `data-tool` row
+   expands to a `div` whose root fills `--dsw-alias-markdown-code-block`
+   (bluish-50, opaque) and draws a hairline. Read against the transcript it was
+   the whitest rectangle on screen — the screenshot that raised this was one
+   `调用结果 / 等待结果` plate with nothing else in it. The hook is the wrapper the
+   tool row gives it — `bodyWrap` plus `detailsBodyWrap` when the body IS a
+   details card — because the card's own root only ever changes its hash. Scoping
+   through that wrapper keeps the plate off the bash sample row, which is a 24px
+   line of text under the same `_root` stem (`cr4P6W_root`) and would read as a
+   box drawn around a sentence.
+
+   The load-earlier pill is the transcript's oldest affordance: a bare `<button>`
+   with no class at all inside the `data-chat-history` wrapper, so it inherited
+   only the host's `button { background: 0 0 }` reset and read as a floating
+   grey capsule. `data-chat-history` is the stable hook — its value is the load
+   state (`more` / `loading` / `error` / `start`) and it is set on the wrapper,
+   not the button.
+
+   The multi-file row on a user message is `.fileCard`, filled with
+   `--dsw-specific-input-major` (bluish-00, opaque) so every attachment was a
+   white tile on the page. ---------- */
+[data-dsh-float] [data-tool] [class*='detailsBodyWrap'] [class$='_root'] {
+  --dsw-alias-markdown-code-block: transparent;
+  border-color: rgba(19, 45, 83, 0.12);
+  background: color-mix(in srgb, rgb(255 255 255) calc(28% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 14px) * 0.5));
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-tool] [class*='detailsBodyWrap'] [class$='_root'] {
+  border-color: rgba(148, 180, 220, 0.14);
+  background: color-mix(in srgb, rgb(226 236 250) calc(7% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+[data-dsh-float] [data-chat-history] > button {
+  background: color-mix(in srgb, rgb(255 255 255) calc(46% * var(--dsh-aqua-frost, 1)), transparent);
+  border: 1px solid rgba(19, 45, 83, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 14px) * 0.5));
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+[data-dsh-float] [data-chat-history] > button:not(:disabled):hover {
+  background: color-mix(in srgb, rgb(255 255 255) calc(62% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 1px 3px rgba(19, 45, 83, 0.1);
+}
+
+[data-dsh-float] [data-chat-history] > button:disabled {
+  background: color-mix(in srgb, rgb(255 255 255) calc(22% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow: none;
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-chat-history] > button {
+  background: color-mix(in srgb, rgb(226 236 250) calc(9% * var(--dsh-aqua-frost, 1)), transparent);
+  border-color: rgba(148, 180, 220, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-chat-history] > button:not(:disabled):hover {
+  background: color-mix(in srgb, rgb(226 236 250) calc(14% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-chat-history] > button:disabled {
+  background: color-mix(in srgb, rgb(226 236 250) calc(4% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
+[data-dsh-float] [data-message-attachments] [class*='fileCard'] {
+  border-color: rgba(19, 45, 83, 0.12);
+  background: color-mix(in srgb, rgb(255 255 255) calc(30% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 14px) * 0.5));
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-message-attachments] [class*='fileCard'] {
+  border-color: rgba(148, 180, 220, 0.14);
+  background: color-mix(in srgb, rgb(226 236 250) calc(7% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
 /* ---------- The 查看 pill inside a tool call.
 
    Every tool call that can be opened in the trace renders one small capsule at

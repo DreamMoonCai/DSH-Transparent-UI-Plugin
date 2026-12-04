@@ -80,3 +80,51 @@ describe('the queued-message dock', () => {
     expect(body).toMatch(/background:\s*color-mix\(/)
   })
 })
+
+/**
+ * The fused composer slab.
+ *
+ * The stats band (rounds, steps, tok/s, cache hit) is supposed to dock UNDER the
+ * composer card as one piece of glass, the way the reference skin draws it. The
+ * seam that switches that on is `data-dsh-stats`, and it had silently stopped
+ * matching: it looked for a `[class*="root"]` inside the composer.dock slot, but
+ * 0.2.3 replaced that single-text component with a row of pills
+ * (`span[data-composer-stat]`) whose stylesheet has no `root` class at all. With
+ * no stamp, `:has([data-dsh-stats])` never matched, so the card stayed a
+ * standalone floating box and the stats row stayed a second, separate plate.
+ */
+describe('the fused composer slab', () => {
+  const seams = readFileSync(resolve(__dirname, '../src/client/seam-stamper.ts'), 'utf8')
+
+  it('stamps the dock band the layout actually renders', () => {
+    // `data-composer-dock` is on the band div itself; the slot anchor is its
+    // child. Keying off the band is what survives the pill rewrite.
+    expect(seams).toContain('data-composer-dock')
+    expect(seams).toContain('[data-slot="conversation.composer.dock"] > *')
+  })
+
+  it('does not look for a class the pill row does not have', () => {
+    // The old selector's shape: a `root` class inside the slot.
+    expect(seams).not.toMatch(/\[data-slot="conversation\.composer\.dock"\] \[class\*="root"\]/)
+  })
+
+  it('requires the slot to hold a registration, not just to exist', () => {
+    // The anchor div is always rendered; only its CHILDREN come from plugins.
+    // Without the `> *`, an empty slot would still count as docked.
+    //
+    // Comments quote the selector, so the source is stripped before the search —
+    // otherwise this reads the explanatory line above the seam instead of the seam.
+    const codeSeams = seams.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+    const at = codeSeams.indexOf('data-composer-dock')
+    expect(at).toBeGreaterThan(-1)
+    expect(codeSeams.slice(at, at + 200)).toMatch(/> \*/)
+  })
+
+  it('leaves the band its flex layout', () => {
+    // The band is `display: flex` with a gap and `justify-content: center`. The
+    // fused rule used to force `display: block`, which stacked the pills and
+    // threw the centring away — correct only for the single-text row it replaced.
+    const body = ruleBody('[data-dsh-float] [data-dsh-inputbar]:has([data-dsh-stats]) [data-dsh-stats] {')
+    expect(body).not.toMatch(/(^|[\s;])display\s*:/)
+  })
+})

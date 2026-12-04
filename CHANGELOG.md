@@ -29,6 +29,14 @@
   fills it with `--dsw-alias-turn-trigger-bg` (bluish-50), so 「子智能体执行失败」
   arrived as a white slab under the failed-request row. Keyed on the host's
   `data-turn-trigger`; hover and the open state follow the same re-pointed token.
+- Fuse the stats band into the composer slab. The seam that switches the fused
+  state on (`data-dsh-stats`) had silently stopped matching: it looked for a
+  `[class*="root"]` inside the composer.dock slot, but 0.2.3 replaced that
+  single-text component with a row of pills (`span[data-composer-stat]`) whose
+  stylesheet has no `root` class, so the card stayed a standalone box and the
+  band stayed a second plate. It now keys off the layout's own
+  `data-composer-dock`, and the fused rule no longer forces `display: block` on
+  the band — that was right for the single text row and stacks the pills.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

@@ -42,8 +42,20 @@ const SEAMS: readonly Seam[] = [
   { attribute: 'data-dsh-inputbar', selector: ':has(> [data-composer-card])' },
   // Composer attach "+" button.
   { attribute: 'data-dsh-add', selector: '[data-composer-card] [class*="add"]' },
-  // Session stats line under the composer (composer.dock slot).
-  { attribute: 'data-dsh-stats', selector: '[data-slot="conversation.composer.dock"] [class*="root"]' },
+  // Session stats line under the composer. It used to be a `[class*="root"]`
+  // inside the composer.dock slot; 0.2.3 replaced that component with a row of
+  // pills (`span[data-composer-stat]`), and `StatsPills.module.css` has no `root`
+  // class at all — so the old selector matched nothing and the fused composer
+  // slab never switched on.
+  //
+  // The stable hook is the layout's own dock band (`data-composer-dock`). The
+  // `> *` on the slot anchor is what makes it mean "the slot has a
+  // registration": the anchor div is always rendered, so without it the band
+  // would count as docked even on an empty slot.
+  {
+    attribute: 'data-dsh-stats',
+    selector: '[data-composer-dock]:has(> [data-slot="conversation.composer.dock"] > *)',
+  },
   // Spotlight / hover-tilt panes: the floating-glass surfaces the cursor
   // glow and the geometric press target. The inputbar (composer + its
   // docked stats band) is ONE spot so the fused piece tilts and glows

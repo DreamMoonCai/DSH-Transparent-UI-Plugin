@@ -66,6 +66,86 @@ describe('hover press settles instead of poking', () => {
   })
 })
 
+describe('a release in flight survives a fast hand', () => {
+  // The release is two steps: a neutral transform (which the CSS transition
+  // glides), then a timer that drops the inline transform with the transition
+  // disabled. Two ways a fast hand used to break it, both fixed by one helper:
+  //
+  //  a) leaving the glass for the wrapper's gutter and coming back raises no
+  //     `pointerover` (the event target is the same wrapper), so nothing
+  //     cancelled the armed timer and it wiped the fresh press in one frame;
+  //  b) two releases inside one flight armed two timers, and the first one
+  //     firing cut the glide short.
+  function cancelSettleBody(): string {
+    const at = controller.indexOf('const cancelSettle = (spot: HTMLElement): void => {')
+    if (at < 0) throw new Error('missing cancelSettle')
+    return controller.slice(at, controller.indexOf('\n  }', at))
+  }
+
+  it('cancels the timer from the paint that re-applies the press', () => {
+    // This is the only place that can cancel case (a): the re-entry path is the
+    // transform write, not an event. Scoped to `paint` — `easeBack` writes a
+    // transform of its own earlier in the file, so a whole-file indexOf would
+    // find that one and pass for the wrong reason.
+    const paint = controller.slice(controller.indexOf('const paint = (s: SpotSession'))
+    const body = paint.slice(0, paint.indexOf('const currentPopup'))
+    const layout = body.indexOf('spot.style.transform =')
+    expect(layout).toBeGreaterThan(-1)
+    expect(body.slice(Math.max(0, layout - 700), layout)).toContain('cancelSettle(spot)')
+  })
+
+  it('cancels a previous timer when a release arms a new one', () => {
+    // Case (b). `easeBack` sits after the guard, so a second release of the same
+    // pane reaches the cancel before arming its own timer.
+    const ease = controller.slice(controller.indexOf('const easeBack = (spot: HTMLElement): void => {'))
+    const body = ease.slice(0, ease.indexOf('const id = window.setTimeout'))
+    expect(body).toContain('cancelSettle(spot)')
+  })
+
+  it('cancels and forgets, rather than only clearing the timeout', () => {
+    // A cleared timer left in the map makes a later `settle.has` / `settle.get`
+    // read as "still gliding" — the pane would then never be released.
+    const body = cancelSettleBody()
+    expect(body).toMatch(/clearTimeout\(id\)/)
+    expect(body).toMatch(/settle\.delete\(spot\)/)
+  })
+
+  it('keeps the cancel helper ahead of its first use', () => {
+    // `const` + the module's no-`var` style: using it above the declaration is a
+    // temporal-dead-zone hit at runtime, not a type error.
+    expect(controller.indexOf('const cancelSettle')).toBeLessThan(
+      controller.indexOf('cancelSettle(spot)')
+    )
+  })
+})
+
+describe('a popup glides home like a card', () => {
+  it('writes the neutral transform instead of a snap', () => {
+    // Leaving a menu is the same gesture as leaving a card; the old hard
+    // `transition: none` release was the one motion in the set with no easing.
+    const end = controller.slice(controller.indexOf('const endPress = (popup: HTMLElement): void => {'))
+    const body = end.slice(0, end.indexOf('const onMove'))
+    expect(body).toContain('rotateX(0rad) rotateY(0rad) scale(1)')
+    expect(body.indexOf("setProperty('transition', 'none')")).toBeGreaterThan(
+      body.indexOf('const id = window.setTimeout')
+    )
+  })
+
+  it('drops a detached popup without touching it', () => {
+    // Whatever opened the popup dismisses it on the same click, so the node is
+    // usually gone by the time the glide ends.
+    const end = controller.slice(controller.indexOf('const endPress = (popup: HTMLElement): void => {'))
+    expect(end.slice(0, end.indexOf('const onMove'))).toMatch(/if \(!popup\.isConnected\) return/)
+  })
+
+  it('keeps its own timer map, cleared on teardown', () => {
+    // A timer left armed would write into a node the theme no longer owns.
+    expect(controller).toMatch(/const popupSettle = new Map<HTMLElement, number>\(\)/)
+    const teardown = controller.slice(controller.lastIndexOf('return () => {'))
+    expect(teardown).toContain('popupSettle.clear()')
+  })
+})
+
 describe('the press cannot summon a horizontal scrollbar', () => {
   it('clips the transcript scrollport on the x axis', () => {
     document.documentElement.setAttribute('data-dsh-aqua', '')

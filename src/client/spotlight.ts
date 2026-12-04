@@ -301,10 +301,33 @@ export function startSpotlight(): () => void {
     }
   }
 
+  /**
+   * Cancel a pending ease-back cleanup for this pane.
+   *
+   * The cleanup is a timer, and it removes the inline transform with the
+   * transition disabled. If the pointer comes back before it fires, the pane has
+   * a brand-new transform written by `paint` — and the stale timer would then
+   * wipe it in one frame. The gesture is a glide, so the wipe reads as the pane
+   * snapping home the instant it is touched. Re-entering the SAME pane through
+   * its wrapper's gutter raises no `pointerover` (the wrapper is the event
+   * target either way), so the only place that can cancel in time is the paint
+   * that re-applies the press.
+   */
+  const cancelSettle = (spot: HTMLElement): void => {
+    const id = settle.get(spot)
+    if (id === undefined) return
+    clearTimeout(id)
+    settle.delete(spot)
+  }
+
   /** Ease a pressed pane back to neutral, then drop the inline transform. */
   const easeBack = (spot: HTMLElement): void => {
     if (!tilted.has(spot)) return
     tilted.delete(spot)
+    // Two releases can land inside one flight (leave, nudge back over the glass,
+    // leave again with a fast hand). The second write would otherwise arm a second
+    // timer, and the first one firing mid-glide cuts it short.
+    cancelSettle(spot)
     // Neutral transform lets the CSS transition glide the pane home; the
     // inline transform is removed after the flight (a residual transform
     // would keep the pane a containing block for fixed descendants).
@@ -418,6 +441,11 @@ export function startSpotlight(): () => void {
         // Any `position: fixed` guest inside this pane is re-anchored BEFORE the
         // first transform lands, so it never has a frame in which to jump.
         liftFixedGuests(spot)
+        // A settle timer left over from a leave that happened inside the same
+        // wrapper never saw a `pointerover` to cancel it, so it is cancelled here,
+        // on the write that re-applies the press. Without this the pane snaps home
+        // in one frame right after it was touched again.
+        cancelSettle(spot)
         // Rotate about the visible glass center (spot-local, untransformed).
         spot.style.transformOrigin =
           `${local.left + local.width / 2}px ${local.top + local.height / 2}px`
@@ -435,6 +463,8 @@ export function startSpotlight(): () => void {
   /** The popup currently carrying a press (cleared on leave). */
   let currentPopup: HTMLElement | null = null
   let popupRaf = 0
+  /** Pending glide-home timers for popups, same handshake as `settle`. */
+  const popupSettle = new Map<HTMLElement, number>()
 
   /**
    * Would a live transform on this popup re-anchor something inside it?
@@ -496,6 +526,13 @@ export function startSpotlight(): () => void {
     popup.style.transform =
       `perspective(${TILT_PERSPECTIVE}px) rotateX(${tiltMax * -2 * dy}rad) rotateY(${tiltMax * 2 * dx}rad) scale(${1 + SCALE_GROWTH * fit})`
     tilted.add(popup)
+    // Same handshake as the panes: a glide still in flight would otherwise have
+    // its timer drop the transform this frame just wrote.
+    const glide = popupSettle.get(popup)
+    if (glide !== undefined) {
+      clearTimeout(glide)
+      popupSettle.delete(popup)
+    }
   }
 
   const press = (event: PointerEvent, popup: HTMLElement): void => {
@@ -525,13 +562,31 @@ export function startSpotlight(): () => void {
     if (currentPopup === popup) currentPopup = null
     if (!tilted.has(popup)) return
     tilted.delete(popup)
-    // Snap, not glide: the popup is about to be dismissed by whatever opened it,
-    // and a 0.3s release on a node React is removing mid-flight is pure flicker.
-    popup.style.setProperty('transition', 'none')
-    popup.style.removeProperty('transform')
-    popup.style.removeProperty('transform-origin')
-    void popup.offsetWidth
-    popup.style.removeProperty('transition')
+    // The release glides on the same clock as the cards: writing the neutral
+    // transform lets the popup's own `transition: transform` carry it home, and
+    // the inline transform is dropped once that flight is over. A snap here was
+    // the one release in the whole gesture that had no animation, and leaving a
+    // menu reads as the same gesture as leaving a card.
+    const stale = popupSettle.get(popup)
+    if (stale !== undefined) {
+      clearTimeout(stale)
+      popupSettle.delete(popup)
+    }
+    popup.style.transform =
+      `perspective(${TILT_PERSPECTIVE}px) rotateX(0rad) rotateY(0rad) scale(1)`
+    const id = window.setTimeout(() => {
+      popupSettle.delete(popup)
+      // Whatever opened the popup may have torn it out of the document by now. A
+      // detached node needs no cleanup, and touching one would only queue work for
+      // a node that is already gone.
+      if (!popup.isConnected) return
+      popup.style.setProperty('transition', 'none')
+      popup.style.removeProperty('transform')
+      popup.style.removeProperty('transform-origin')
+      void popup.offsetWidth
+      popup.style.removeProperty('transition')
+    }, SETTLE_MS)
+    popupSettle.set(popup, id)
   }
 
   const onMove = (event: PointerEvent): void => {
@@ -662,6 +717,9 @@ export function startSpotlight(): () => void {
     }
     for (const id of settle.values()) clearTimeout(id)
     settle.clear()
+    // A popup timer left armed would touch a node the theme no longer owns.
+    for (const id of popupSettle.values()) clearTimeout(id)
+    popupSettle.clear()
     for (const spot of spotElements()) {
       spot.removeAttribute(ON_ATTR)
       if (tilted.has(spot)) {

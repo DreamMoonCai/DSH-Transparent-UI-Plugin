@@ -115,12 +115,16 @@
   track comes out a pixel wide or a pane paints past its column; `overflow-x:
   clip` on the frame and the shell row removes the bar without touching the
   vertical scrolling the transcript still needs.
-- Gate the fullscreen clips on the panel, not the frame. `data-rightbar-fullscreen`
-  comes from `layoutInfo.rightbarFullscreen`, and the host can present a fullscreen
-  panel while that flag is still false: the DevTools tree for the reported window
-  shows `data-sidebar-right-panel="fullscreen"` on the panel with only
-  `data-rightbar-collapsed` / `-instant` on the frame. The root stayed unclipped and
-  the scrollbar stayed. The gate is the panel's own attribute now.
+- Stop the document from scrolling sideways, for good. The bar belongs to the
+  VIEWPORT, not to `#root`: the viewport takes `html`'s `overflow`, and while
+  `html` says `visible` the browser takes `body`'s value instead — and `body` has
+  children besides `#root` (the wallpaper layer, the ambient scene, the two
+  edge-fade strips, the icon sprite). Any one of them a pixel wider than the
+  window opened a bar there, which is why clipping `#root` and gating on a
+  fullscreen attribute never helped: the reported window had no
+  `data-rightbar-fullscreen` on the frame at all, and the bar appeared with the
+  sidebar collapsed and no page open. `overflow-x: clip` on `html` and `body` is
+  unconditional now; every real scroller keeps its own `overflow`.
 - Keep the fullscreen glow inside the page. The panel hangs far to the LEFT of the
   card that hosts it — the host sizes it `calc(100vw + 1px)` inside a column a few
   hundred pixels wide — so a glow positioned against the card was handed

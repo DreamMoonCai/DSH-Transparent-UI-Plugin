@@ -225,62 +225,52 @@ describe('the workbench panel in fullscreen', () => {
  * bottom-right corner because the panel was laid against `100vw` while the
  * visible box had lost the lane.
  */
-describe('the root scrollbar a fullscreen page summons', () => {
-  // The panel's own attribute, which the host writes for the presentation. The
-  // frame's `data-rightbar-fullscreen` is NOT reliable: DevTools on the reported
-  // window showed the panel open while the frame carried only -collapsed /
-  // -instant.
-  const GATE = "[data-dsh-details] [data-sidebar-right-panel='fullscreen'][data-sidebar-right-open]"
+describe('the document never scrolls sideways', () => {
+  it('clips the viewport, which is where the bar lives', () => {
+    // Propagation: the viewport's `overflow` comes from `html`, and while `html`
+    // says `visible` the browser takes `body`'s value instead. The app declares
+    // neither, and `body` holds children besides `#root` (the wallpaper layer,
+    // the ambient scene, the edge-fade strips), so clipping `#root` never helped.
+    expect(flat).toContain(':global(html)[data-dsh-aqua][data-dsh-float]')
+    expect(flat).toMatch(/:global\(html\)\[data-dsh-aqua\]\[data-dsh-float\],[\s\S]{0,120}:global\(body\) \{\r?\n  overflow-x: clip;/)
+  })
 
-  it('clips the root, because "overflow: visible" means "auto" there', () => {
-    const at = flat.indexOf(':has(' + GATE + ')')
-    expect(at).toBeGreaterThan(-1)
+  it('is unconditional, since the bar appears without any fullscreen page', () => {
+    // Gating it on `data-rightbar-fullscreen` never fired: the reported window
+    // had only `-collapsed` / `-instant` on the frame, and the bar also appeared
+    // with the sidebar collapsed and no page open at all.
+    const at = flat.indexOf(':global(html)[data-dsh-aqua][data-dsh-float]')
+    const open = flat.indexOf('{', at)
+    const selector = flat.slice(flat.lastIndexOf('}', open) + 1, open)
+    expect(selector).not.toContain(':has(')
+    expect(selector).not.toContain('fullscreen')
+  })
+
+  it('takes only the horizontal axis', () => {
+    // Nothing scrolls vertically at the document level (the frame is
+    // `height: 100%; overflow: hidden`), while every real scroller keeps its own
+    // `overflow`.
+    const at = flat.indexOf(':global(html)[data-dsh-aqua][data-dsh-float]')
     const open = flat.indexOf('{', at)
     const body = flat.slice(open + 1, flat.indexOf('}', open))
-    expect(body).toMatch(/overflow:\s*clip/)
-  })
-
-  it('gates on the PANEL attribute, not the frame one', () => {
-    // `data-rightbar-fullscreen` is written from `layoutInfo.rightbarFullscreen`,
-    // and the host can present a fullscreen panel while that flag is still
-    // false. The DevTools tree for the reported window shows
-    // `data-sidebar-right-panel="fullscreen"` on the panel with only
-    // `data-rightbar-collapsed` / `-instant` on the frame, so a frame gate left
-    // the root unclipped and the scrollbar in place.
-    expect(flat).toContain(':has(' + GATE + ')')
-    expect(flat).not.toContain(':has([data-rightbar-fullscreen])')
-  })
-
-  it('hangs :has() off html itself, not off a descendant', () => {
-    // `html` is the element carrying this plugin's attributes, so a descendant
-    // combinator from it can never reach `html`. The first draft wrote
-    // `[data-dsh-float]:has(...) html`, which matches nothing at all.
-    expect(flat).toContain(':global(html)[data-dsh-aqua][data-dsh-float]:has(' + GATE + ')')
-    expect(flat).not.toContain(':has(' + GATE + ') :global(html)')
+    expect(body).toMatch(/overflow-x:\s*clip/)
+    expect(body).not.toMatch(/(^|[\s;])overflow\s*:/)
   })
 
   it('uses clip rather than hidden', () => {
-    // `hidden` still allows programmatic scrolling, so a focus() anywhere could
-    // shift the page sideways and re-open the lane. `clip` forbids it.
-    const at = flat.indexOf(':has(' + GATE + ')')
+    // `hidden` still permits programmatic scrolling, so a `focus()` on an
+    // off-screen control could shift the whole page sideways.
+    const at = flat.indexOf(':global(html)[data-dsh-aqua][data-dsh-float]')
     const open = flat.indexOf('{', at)
     const body = flat.slice(open + 1, flat.indexOf('}', open))
-    expect(body).not.toMatch(/overflow:\s*hidden/)
+    expect(body).not.toMatch(/overflow-x:\s*hidden/)
   })
 
   it('also clips the frame and the bottom shell row', () => {
-    // Those two are the other boxes that can grow a horizontal bar when a track
-    // comes out a pixel wide or a pane paints past its column.
+    // Those two clip their own scrollable overflow, which is a different box from
+    // the viewport's but the same visual problem.
     expect(flat).toContain('[data-dsh-aqua][data-dsh-float] [data-dsh-frame]')
     expect(flat).toContain('[data-dsh-aqua][data-dsh-float] [data-shell-bottom]')
-    expect(flat).toMatch(/\[data-dsh-frame\],[\s\S]{0,120}overflow-x:\s*clip/)
-  })
-
-  it('only applies while a fullscreen panel is presented', () => {
-    // The docked panel keeps its ordinary behaviour; there is no reason to lock
-    // the root for a card that fits inside the column.
-    const matches = flat.match(/:has\(\[data-dsh-details\] \[data-sidebar-right-panel='fullscreen'\]\[data-sidebar-right-open\]\)/g) ?? []
-    expect(matches.length).toBeGreaterThan(0)
   })
   it('rounds all four corners, since the page is a card now', () => {
     // The host rounds only the TOP-left. A floating card needs the other three,

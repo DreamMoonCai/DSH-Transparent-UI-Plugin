@@ -7,6 +7,18 @@ const css = readFileSync(resolve(__dirname, '../src/client/aqua.module.css'), 'u
 /** Strip comments so quoted selectors inside prose never reach an assertion. */
 const flat = css.replace(/\/\*[\s\S]*?\*\//g, '')
 
+/**
+ * Body of the rule that turns the fullscreen panel into a card.
+ *
+ * Anchored on `width: calc(100vw - 24px)`: the panel selector appears several
+ * times (rank, card, fill) and only this one carries the card geometry.
+ */
+function cardBody(): string {
+  const at = flat.indexOf('width: calc(100vw - 24px)')
+  expect(at).toBeGreaterThan(-1)
+  const open = flat.lastIndexOf('{', at)
+  return flat.slice(open + 1, flat.indexOf('}', open))
+}
 interface Rule {
   selector: string
   body: string
@@ -244,28 +256,32 @@ describe('the root scrollbar a fullscreen page summons', () => {
     expect(matches.length).toBeGreaterThan(0)
   })
 
-  it('rounds the bottom-right corner on both the panel and its fill', () => {
-    // The host rounds only the TOP-left. The fill inherits the panel's computed
-    // corners, so the two have to be told together or the curve disagrees with
-    // the plate under it.
-    // Anchor on the declaration itself: the selector appears more than once
-    // (rank, corner) and the first one has no radius.
-    const at = flat.indexOf('border-bottom-right-radius: var(--dsh-windows-content-radius')
-    expect(at).toBeGreaterThan(-1)
-    const open = flat.lastIndexOf('{', at)
-    const selector = flat.slice(flat.lastIndexOf('}', open) + 1, open)
-    expect(selector).toContain("[data-sidebar-right-panel='fullscreen']")
-    expect(flat).toMatch(/\[data-sidebar-right-panel='fullscreen'\]::before \{[^}]*border-bottom-right-radius/)
+  it('rounds all four corners, since the page is a card now', () => {
+    // The host rounds only the TOP-left. A floating card needs the other three,
+    // and on Windows 11 the window itself is rounded there, so a square inner
+    // corner poked into the desktop.
+    const body = cardBody()
+    expect(body).toMatch(/border-radius:\s*var\(--dsh-windows-content-radius/)
+    expect(body).toContain('corner-shape: round')
+    // The fill inherits the panel's computed corners; naming it again is what
+    // keeps the curve and the plate from disagreeing.
+    const fill = flat.indexOf("[data-sidebar-right-panel='fullscreen']::before {")
+    expect(flat.slice(fill, flat.indexOf('}', fill))).toContain('border-radius: inherit')
   })
 
-  it('does not narrow the panel, which would undo the host hairline guard', () => {
-    // `overflow: clip` absorbs the extra pixel. Narrowing the box as well would
-    // reintroduce the hairline the host added the pixel to prevent.
-    // The host's own `width` lives on the panel element from JS, not in this
-    // sheet, so the assertion is that this sheet does not add one.
-    const at = flat.indexOf('border-bottom-right-radius: var(--dsh-windows-content-radius')
-    const open = flat.lastIndexOf('{', at)
-    const body = flat.slice(open + 1, flat.indexOf('}', open))
-    expect(body).not.toMatch(/(^|[\s;])width\s*:/)
+  it('sits inset from the window like the other panes', () => {
+    const body = cardBody()
+    expect(body).toMatch(/top:\s*12px/)
+    expect(body).toMatch(/right:\s*12px/)
+    expect(body).toMatch(/bottom:\s*12px/)
+    // Not `inset`: the containing block is the rightbar track, not the frame.
+    expect(body).not.toMatch(/(^|[\s;])inset\s*:/)
+  })
+
+  it('sizes itself 24px short of the window, not 1px over it', () => {
+    // `calc(100vw + 1px)` is the host's hairline guard and is what overflowed.
+    // The card takes the margin out of that same expression, so it cannot
+    // overflow: the width is 24px less than the window, never more.
+    expect(cardBody()).toMatch(/width:\s*calc\(100vw - 24px\)/)
   })
 })

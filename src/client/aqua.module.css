@@ -426,51 +426,88 @@
   corner-shape: round;
 }
 
-/* ---------- The root scrollbar while a fullscreen panel is open.
+/* ---------- The fullscreen page as a floating card.
 
-   The host sizes the fullscreen panel `calc(100vw + 1px)` — deliberately, so a
-   fractional device pixel ratio cannot leave a hairline of the column showing at
-   the edge. The app's own stylesheet sets `html, body, #root { height: 100%;
-   margin: 0 }` and NO `overflow`, so the root element computes `visible`, which
-   the browser turns into `auto` at the viewport: the extra pixel is enough to
-   summon a root scrollbar. Measured on the screenshot, the lane measured four pixels wide, flat, and ran the full height at the far
-   right — exactly where the glass stops one pixel short.
+   The host presents this page flush: it sizes the panel `calc(100vw + 1px)` and
+   relies on the column not clipping. But the skin's other panes are all floating
+   plates with an inset and a rounded outline, so a page that reaches every edge
+   reads as a different material — the square corners were the visible half of
+   that, and the missing margin the other half.
 
-   `overflow: clip` is the fix rather than `hidden`: `clip` forbids scrolling
-   outright, so nothing can shift the page sideways later, and no lane is ever
-   reserved. It is gated on the frame's own `data-rightbar-fullscreen`, which the
-   host writes for exactly this presentation, so the docked panel keeps its
-   ordinary behaviour.
+   Two separate overflows had to go first, and they are worth naming because each
+   one alone looks like a different bug:
 
-   The selector has to hang `:has()` on `html` itself — `html` is the element
-   carrying this plugin's attributes, so a descendant combinator from it can
-   never reach `html`. `body` and `#root` are addressed as its descendants. ---------- */
+     - `100vw + 1px` is the host's own hairline guard, and the root element has no
+       `overflow` of its own (the app sets `html, body, #root { height: 100%;
+       margin: 0 }` only), so the browser computes it to `auto` there. One extra
+       pixel opened a root scrollbar whose lane ran the full height on the right.
+       `overflow: clip` on the root absorbs it; `clip` over `hidden` because
+       `hidden` still permits programmatic scrolling, so a `focus()` could shift
+       the page sideways and re-open the lane.
+     - the panel is `bottom: 0` inside a card that is inset from the frame, so once
+       it is inset as well it must ALSO stop being bottom-anchored to the frame:
+       the inset is what turns the plate into a card, and an anchored box would
+       just be clipped again.
+
+   Both are gated on the frame's own `data-rightbar-fullscreen`, which the host
+   writes for exactly this presentation; the docked panel keeps its geometry.
+
+   The selector hangs `:has()` on `html` itself — `html` carries this plugin's
+   attributes, so a descendant combinator from it can never reach `html`. ---------- */
 :global(html)[data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen]),
 [data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen]) :global(body),
 [data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen]) :global(#root) {
   overflow: clip;
 }
 
-/* The page's bottom-right corner.
+/* The plate becomes a card: inset from the window like the sidebar and the
+   workbench, and rounded on all four corners. The host rounds only the top-left
+   (`border-radius: var(--dsh-windows-content-radius) 0 0 0`) because its page is
+   meant to sit flush; a card needs the other three as well, and on Windows 11 the
+   window itself is rounded there, so a square inner corner poked into the
+   desktop.
 
-   The host rounds only the TOP-left (`border-radius: var(--dsh-windows-content-
-   radius) 0 0 0`) because the page is meant to sit flush in the window. On
-   Windows 11 the window itself has a rounded corner there, so a square inner
-   corner pokes into the desktop. Both the panel and its `::before` fill take the
-   radius, because the fill inherits the panel's computed corners and the two
-   must not disagree.
+   The geometry is NOT `inset`, and that is easy to get wrong: the panel is
+   `position: absolute` inside the rightbar COLUMN — a grid track a few hundred
+   pixels wide — not inside the frame. The host's `calc(100vw + 1px)` width is the
+   only thing that makes the page reach past that track to the left. An
+   `inset: 12px` would inset from the TRACK and `width: auto` would collapse the
+   page to the track's width.
 
-   The panel's width is left exactly as the host set it. `overflow: clip` above
-   already absorbs the extra pixel, and narrowing the box here would undo the
-   hairline guard the host put it there for. */
+   So the edges are pinned individually: `right`/`bottom` stand 12px in from the
+   column, whose right edge coincides with the frame's and whose bottom edge does
+   too while the shell's bottom row is empty. `left` stays `auto` and the width is
+   an explicit viewport value, so the page keeps reaching the window's left side
+   while its right and bottom edges have the card's margin. */
 [data-dsh-float] [data-dsh-details] [data-sidebar-right-panel='fullscreen'][data-sidebar-right-open] {
-  border-bottom-right-radius: var(--dsh-windows-content-radius, 16px);
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  left: auto;
+  width: calc(100vw - 24px) !important;
+  border-radius: var(--dsh-windows-content-radius, 16px);
+  corner-shape: round;
+  overflow: hidden;
+}
+
+/* The fill is a `::before` on the panel and inherits the radius above; it is
+   named again so the curve can never disagree with the plate it sits on. */
+[data-dsh-float] [data-dsh-details] [data-sidebar-right-panel='fullscreen']::before {
+  border-radius: inherit;
   corner-shape: round;
 }
 
-[data-dsh-float] [data-dsh-details] [data-sidebar-right-panel='fullscreen']::before {
-  border-bottom-right-radius: var(--dsh-windows-content-radius, 16px);
-  corner-shape: round;
+/* No horizontal scrollbar anywhere under the frame.
+
+   The frame, the bottom shell row and the root are the three boxes that can grow
+   a horizontal bar when a track is a pixel wider than the window or a pane paints
+   one pixel past its column — the fullscreen page did exactly that before it was
+   inset. `overflow-x: clip` removes the bar without touching the vertical
+   scrolling the transcript and the shell row still need, and `clip` over `hidden`
+   because `hidden` would still let a `focus()` scroll the box sideways. */
+[data-dsh-aqua][data-dsh-float] [data-dsh-frame],
+[data-dsh-aqua][data-dsh-float] [data-shell-bottom] {
+  overflow-x: clip;
 }
 
 [data-dsh-float] body[data-ds-dark-theme] [data-dsh-details] [data-sidebar-right-panel='fullscreen']::before {

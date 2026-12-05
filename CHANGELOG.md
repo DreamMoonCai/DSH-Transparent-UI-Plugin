@@ -103,11 +103,18 @@
   glass stops short. `overflow: clip` on the root while `[data-rightbar-fullscreen]`
   is set absorbs it (`clip` over `hidden`, which still permits programmatic
   scrolling); the docked panel is untouched.
-- Round the page's bottom-right corner. The host rounds only the top-left, so on
-  Windows 11 a square inner corner poked into the rounded window. The panel and
-  its `::before` fill both take `--dsh-windows-content-radius`. The width is left
-  exactly as the host set it: `overflow: clip` already absorbs the extra pixel, and
-  narrowing the box would undo the hairline guard that pixel exists for.
+- Make the fullscreen page a floating card. It reached every window edge, so it
+  read as a different material from the sidebar and the workbench, which are
+  inset plates. It now stands 12px in from the right and bottom edges with a
+  radius on all four corners — the host rounds only the top-left, because its
+  page is meant to sit flush, and on Windows 11 the window itself is rounded, so
+  a square inner corner poked into the desktop. The three other corners and the
+  inset are the visible half of what changed.
+- Remove the horizontal scrollbar the shell could grow. The frame, the bottom
+  shell row and the root are the boxes that can overflow sideways when a grid
+  track comes out a pixel wide or a pane paints past its column; `overflow-x:
+  clip` on the frame and the shell row removes the bar without touching the
+  vertical scrolling the transcript still needs.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

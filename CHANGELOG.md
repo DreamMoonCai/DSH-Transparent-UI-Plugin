@@ -137,6 +137,24 @@
   pointer was over. The overlay is appended inside the panel now, which makes
   `inset: 0` the page's own box and lets the panel's `overflow: hidden` clip the fill
   to its rounded corners.
+- Take over the forge review panel's own controls. It drops a bare
+  `<input type="checkbox">` with no class into a `<label>` for 「已审阅」, and the
+  shared rules key off the string `checkbox` in a class name — which the host
+  primitive carries and this one does not — so the box stayed a native Windows
+  square. `[data-forge-diff-file]` is the section's own attribute, so it reaches
+  every review box in the panel and nothing outside it.
+- Put the forge file cards on the glass. Each changed file is a card painting
+  `var(--forge-changes-bg)` = `--dsw-alias-bg-base`, an opaque #FFFFFF, with its
+  sticky header a doubled `--dsw-alias-interactive-bg-hover` gradient on top; the
+  `+12 -3` counts and the 「新文件」 badge ride on `--forge-fill`. Both tokens are
+  re-pointed in the card's scope, so the plate and its badges become one
+  material, and the added/deleted row tints drop to a quarter density so a diff
+  row reads as a tint rather than a strip of paint.
+- Fix the two hover-preview bands. The changed-files card declares
+  `--changes-fill` / `--changes-hover` on itself, so re-pointing
+  `--dsw-alias-card-fill` alone left its header on the resolved value; and the
+  diff preview's header was addressed as a `header` element when it is a `div`,
+  so that rule matched nothing.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

@@ -189,3 +189,20 @@ describe('a popover over rows is denser than a card', () => {
     expect(selector).toContain('[data-dsh-float]')
   })
 })
+
+describe('the square viewport gets neither fill nor shadow', () => {
+  it('excludes the listbox from the press shadow, not just the fill', () => {
+    // The fill exclusion alone left the bug visible: the shadow is what reads as
+    // corners. The slash-command viewport is a SQUARE box, so a \`box-shadow\`
+    // on it draws square corners under a surface that is rounded.
+    const at = flat.indexOf("[data-dsh-float][data-dsh-aqua-press] [role='listbox']:not([data-menu-material] *)")
+    expect(at).toBeGreaterThan(-1)
+  })
+
+  it('keeps the shadow on the surface element, which does own the radius', () => {
+    // `data-menu-material` sits on the surface; its own `box-shadow` comes from
+    // `--dsw-elevation-panel` and follows the radius.
+    expect(flat).toContain("[data-dsh-float][data-dsh-aqua-press] [role='menu']:hover")
+    expect(flat).toContain('[data-radix-popper-content-wrapper]:hover')
+  })
+})

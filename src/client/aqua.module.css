@@ -3841,13 +3841,18 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
    animation; only the elevation moves. Gated on the press switch, so one
    toggle turns the whole family off. ---------- */
 [data-dsh-float][data-dsh-aqua-press] [role='menu'],
-[data-dsh-float][data-dsh-aqua-press] [role='listbox'],
+[data-dsh-float][data-dsh-aqua-press] [role='listbox']:not([data-menu-material] *),
 [data-dsh-float][data-dsh-aqua-press] [data-radix-popper-content-wrapper] {
   transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* The shadow is on the same exclusion as the fill, and that is the half that
+   showed the bug. The slash-command listbox is a SQUARE inner viewport, so a
+   `box-shadow` on it drew square corners while the surface above carried the
+   rounded one: the exact "square plate with a rounded shadow" shape. The list
+   needs no shadow of its own — the primitive's surface already casts one. */
 [data-dsh-float][data-dsh-aqua-press] [role='menu']:hover,
-[data-dsh-float][data-dsh-aqua-press] [role='listbox']:hover,
+[data-dsh-float][data-dsh-aqua-press] [role='listbox']:not([data-menu-material] *):hover,
 [data-dsh-float][data-dsh-aqua-press] [data-radix-popper-content-wrapper]:hover {
   box-shadow: 0 6px 18px var(--dsh-aqua-select-shadow-pressed);
 }

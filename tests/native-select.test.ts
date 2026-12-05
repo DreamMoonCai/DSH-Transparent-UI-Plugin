@@ -239,14 +239,19 @@ describe('other plugins\' popups press the same way', () => {
   // animation; only the elevation moves, on the same clock.
   const pressed = [
     "[data-dsh-float][data-dsh-aqua-press] [role='menu']",
-    "[data-dsh-float][data-dsh-aqua-press] [role='listbox']",
+    "[data-dsh-float][data-dsh-aqua-press] [role='listbox']:not([data-menu-material] *)",
     '[data-dsh-float][data-dsh-aqua-press] [data-radix-popper-content-wrapper]',
   ]
 
   it('presses menus, listboxes and popper cards', () => {
     for (const selector of pressed) {
       expect(declarationsOf(selector)).toMatch(/transition:\s*box-shadow/)
-      expect(declarationsOf(`${selector}:hover`)).toMatch(/box-shadow:/)
+      // The listbox carries the same exclusion as the fill: a `role='listbox'`
+      // inside a `MenuSurface` is a SQUARE inner viewport, so a `box-shadow`
+      // there draws square corners under a rounded surface. The proxy page's
+      // standalone listbox is still pressed.
+      const hover = declarationsOf(`${selector}:hover`)
+      expect(hover).toMatch(/box-shadow:/)
     }
   })
 

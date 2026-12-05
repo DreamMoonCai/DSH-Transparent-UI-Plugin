@@ -101,3 +101,40 @@ describe('the row and head hover on those cards', () => {
     expect(body).toContain('rgb(126 164 223)')
   })
 })
+
+describe("the ticket assistant's diff viewer", () => {
+  it('addresses its classes through :global() too', () => {
+    // Same trap as the cards: `tk-dv-*` is the plugin's literal class string, so a
+    // bare selector would be rewritten to `.<hash>_tk-dv` and match nothing.
+    const dv = selectors.filter((s) => /\btk-dv\b|\bdv-/.test(s) && !s.includes(':global('))
+    expect(dv).toEqual([])
+  })
+
+  it('takes the page fill off, so the card behind it shows', () => {
+    // `.tk-dv { background: var(--dsw-alias-bg-base) }` is an opaque #FFFFFF in
+    // float mode: the viewer was a white page holding white file cards.
+    const rule = flat.slice(flat.indexOf(':global(.tk-dv) {'))
+    const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'))
+    expect(body).toContain('background: transparent')
+  })
+
+  it('puts each file card on the same glass as the forge panel next door', () => {
+    const rule = flat.slice(flat.indexOf(':global(.tk-dv-file) {'))
+    const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'))
+    expect(body).toMatch(/background: color-mix\(in srgb, rgb\(255 255 255\)/)
+    expect(body).toMatch(/inset 0 1px 0 rgba\(255, 255, 255, 0\.44\)/)
+  })
+
+  it('drops the diff tints to the quarter density the forge cards use', () => {
+    const rule = flat.slice(flat.indexOf(':global(.tk-dv) {'))
+    const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'))
+    expect(body).toContain('--dsw-alias-file-diff-added-bg')
+    expect(body).toContain('calc(13% * var(--dsh-aqua-frost, 1))')
+    expect(body).toContain('calc(12% * var(--dsh-aqua-frost, 1))')
+  })
+
+  it('has a dark variant for the page and for the cards', () => {
+    expect(flat).toContain('[data-dsh-float] body[data-ds-dark-theme] :global(.tk-dv) {')
+    expect(flat).toContain('[data-dsh-float] body[data-ds-dark-theme] :global(.tk-dv-file) {')
+  })
+})

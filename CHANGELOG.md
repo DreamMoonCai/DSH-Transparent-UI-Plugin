@@ -198,6 +198,13 @@
   the wash matched both — so the branch and component rows, which are plain facts,
   lit up under the pointer. The host's own change-request card answers the
   pointer only on the row that opens something, and now so does this one.
+- Glass the ticket assistant's diff viewer. It is the plugin's own markup, and
+  its sheet paints the page and every file card straight from
+  `--dsw-alias-bg-base` — an opaque #FFFFFF in float mode — so that panel was the
+  one surface still made of paper. The page goes transparent (the glass card
+  behind it is the plate), each file card takes the recipe the forge panel's
+  cards use next door, and the diff tints drop to the same quarter density so a
+  changed line reads as a tint rather than a strip of paint.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

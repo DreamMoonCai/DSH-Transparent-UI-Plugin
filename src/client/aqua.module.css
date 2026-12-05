@@ -3983,6 +3983,83 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
   --dsw-alias-file-diff-deleted-gutter: color-mix(in srgb, rgb(250, 66, 62) calc(22% * var(--dsh-aqua-frost, 1)), transparent);
 }
 
+/* ---------- The ticket assistant's session cards: 补丁方案 and 变更请求.
+
+   They are the plugin's own markup, not a host primitive, and it ships its own
+   stylesheet (`.tk-cards` / `.tk-change` / `.tk-rows` / `.tk-row`) injected as a
+   plain `<style>`. The card is painted
+
+     .tk-change { background: var(--dsw-alias-bg-module-platform) }
+
+   which this skin already made translucent, so the fill is not the whole
+   problem. What is: the card has no edge, no highline and no shadow once the
+   plate behind it is glass, and its radius is `--dsw-radius-sm` (8px) while every
+   other card in that panel is 16–20px. It reads as a flat pale rectangle.
+
+   The recipe is the secondary glass every nested row in this sheet uses: fill from
+   the card material, a top highline, and a hairline ring drawn as an inset shadow
+   — a `border` would eat into the 36px header row the host sized for content.
+
+   Every class here has to go through `:global()`. `tk-*` is not hashed (it is a
+   literal string in the plugin source), but it is also not OURS: lightningcss
+   rewrites every bare class selector in this file to `.<hash>_<name>`, and a
+   rewritten `.tk-change` matches nothing at all. ---------- */
+[data-dsh-float] :global(.tk-change) {
+  border-radius: 14px;
+  background: color-mix(in srgb, rgb(255 255 255) calc(30% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: background-color 0.18s ease-out, box-shadow 0.18s ease-out;
+}
+
+/* The head row is the card's own top band, so its corners follow the card and
+   its bottom edge gets the hairline that separates a header from its rows. */
+[data-dsh-float] :global(.tk-change) > :global(.tk-head) {
+  border-radius: 14px 14px 0 0;
+}
+
+[data-dsh-float] :global(.tk-change:has(> .tk-rows)) > :global(.tk-head) {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* The fact rows are transparent by design; only their radius and their hover
+   wash need to agree with the card they sit in. */
+[data-dsh-float] :global(.tk-rows) > :global(.tk-row) {
+  border-radius: 10px;
+}
+
+[data-dsh-float] :global(.tk-rows) > :global(.tk-row):hover:not(:disabled) {
+  background: color-mix(in srgb, rgb(255 255 255) calc(26% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
+/* The `+N -M` pair keeps the diff inks the rest of the sheet uses, so a count
+   reads the same here as it does in the forge panel. */
+[data-dsh-float] :global(.tk-diff) :global(.tk-added),
+[data-dsh-float] :global(.tk-added) {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+[data-dsh-float] :global(.tk-diff) :global(.tk-deleted),
+[data-dsh-float] :global(.tk-deleted) {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] :global(.tk-change) {
+  background: color-mix(in srgb, rgb(226 236 250) calc(7% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] :global(.tk-change:has(> .tk-rows)) > :global(.tk-head) {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] :global(.tk-rows) > :global(.tk-row):hover:not(:disabled) {
+  background: color-mix(in srgb, rgb(226 236 250) calc(9% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
 /* ---------- The scroll-to-bottom pill.
 
    When the transcript stops following the tail the host floats a 34px circle at

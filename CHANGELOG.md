@@ -172,6 +172,19 @@
   wide window caps it where it always was and a narrow one keeps the 12px a side
   the other panes use. `border-box` comes with it, since a 1px border on a `100%`
   width would otherwise overflow its parent by 2px.
+- Put the ticket assistant's session cards on the same glass as the rest of
+  that panel. 补丁方案 and 变更请求 are drawn by the plugin's own stylesheet
+  (`.tk-cards` / `.tk-change` / `.tk-rows` / `.tk-row`), and the card carried only
+  `background: var(--dsw-alias-bg-module-platform)` with an 8px radius — once the
+  plate behind it was glass it read as a flat pale rectangle with no edge, no
+  highline and no shadow. It now takes the secondary-glass recipe at the panel's
+  14px scale, with the hairline drawn as an inset shadow so it does not eat into
+  the 36px header row.
+
+  Every one of those classes has to go through `:global()`. `tk-*` is not hashed
+  — it is a literal string in the plugin's source — but it is not ours either, and
+  lightningcss rewrites every bare class selector in this sheet to
+  `.<hash>_<name>`. A rewritten `.tk-change` matches nothing at all.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

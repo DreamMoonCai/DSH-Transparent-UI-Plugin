@@ -193,6 +193,11 @@
   the brighter fill. The head row had lost its hover for a different reason: the
   card's new fill sat over the host's `:where([data-session-panel-row]...)` wash
   at (0,1,0), so the head gets its own rule at the card radius.
+- Stop the ticket cards hovering on rows that do nothing. `CardRow` renders a
+  `div.tk-row` when it has no `onOpen` and a `button.tk-row` when it has one, and
+  the wash matched both — so the branch and component rows, which are plain facts,
+  lit up under the pointer. The host's own change-request card answers the
+  pointer only on the row that opens something, and now so does this one.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

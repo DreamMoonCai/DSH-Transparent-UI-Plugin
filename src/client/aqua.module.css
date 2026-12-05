@@ -4027,22 +4027,29 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
    `[data-session-panel-row]` rule in the session-panel sheet already does. It is
    named again here only to raise its density: 8% ink over the card's new, brighter
    fill was below the threshold of noticing. */
-[data-dsh-float] :global(.tk-change) > :global(.tk-head):hover {
+[data-dsh-float] :global(.tk-change) > :global(.tk-head):has(> button:not(:disabled)):hover {
   border-radius: 14px 14px 0 0;
   background: color-mix(in srgb, rgb(63 118 216) calc(12% * var(--dsh-aqua-frost, 1)), transparent);
 }
 
-[data-dsh-float] :global(.tk-change:not(:has(> .tk-rows))) > :global(.tk-head):hover {
+[data-dsh-float] :global(.tk-change:not(:has(> .tk-rows))) > :global(.tk-head):has(> button:not(:disabled)):hover {
   border-radius: 14px;
 }
 
-/* The fact rows are transparent by design; only their radius and their hover
-   wash need to agree with the card they sit in. */
+/* The fact rows are transparent by design; only their radius needs to agree with
+   the card they sit in. */
 [data-dsh-float] :global(.tk-rows) > :global(.tk-row) {
   border-radius: 10px;
 }
 
-[data-dsh-float] :global(.tk-rows) > :global(.tk-row):hover:not(:disabled) {
+/* Only the rows that DO something answer the pointer.
+   `CardRow` renders a `div.tk-row` when it has no `onOpen` and a `button.tk-row`
+   when it has one, so the branch and component rows are plain facts — nothing
+   happens on click, and a wash there promises an interaction that is not there.
+   The host's own change-request card is the same: its status lines do not react,
+   its `+N -M` row does. */
+[data-dsh-float] button:global(.tk-row):hover:not(:disabled),
+[data-dsh-float] :global(.tk-rows) > button:global(.tk-row):hover:not(:disabled) {
   background: color-mix(in srgb, rgb(63 118 216) calc(14% * var(--dsh-aqua-frost, 1)), transparent);
 }
 
@@ -4069,7 +4076,8 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
-[data-dsh-float] body[data-ds-dark-theme] :global(.tk-rows) > :global(.tk-row):hover:not(:disabled) {
+[data-dsh-float] body[data-ds-dark-theme] button:global(.tk-row):hover:not(:disabled),
+[data-dsh-float] body[data-ds-dark-theme] :global(.tk-rows) > button:global(.tk-row):hover:not(:disabled) {
   background: color-mix(in srgb, rgb(126 164 223) calc(18% * var(--dsh-aqua-frost, 1)), transparent);
 }
 

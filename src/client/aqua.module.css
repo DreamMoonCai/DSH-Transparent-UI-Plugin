@@ -466,16 +466,23 @@
    window. `overflow` on the `html` element is the one that owns the viewport
    scroller, and `body` is clipped for the same reason it propagates.
 
-   `overflow-x` only: nothing here scrolls vertically at the document level (the
-   frame is `height: 100%; overflow: hidden` and `#root` is exactly the viewport),
-   while every real scroller — the transcript, a panel body, the shell row, a
-   dialog — keeps its own `overflow`.
+   BOTH axes, and that is not cosmetic. `overflow-x: clip` with `overflow-y` left
+   at `visible` does not stay half-clipped: CSS computes the `visible` axis to
+   `auto`, so the viewport keeps a vertical scroller and a pressed pane can still
+   summon it — a rotation pushes the far edge a dozen pixels past the box, which
+   is more than the fullscreen card's 12px margin. `overflow: clip` on both axes
+   is the only spelling that leaves no scroller at the viewport at all.
+
+   Nothing here scrolls at the document level (the frame is
+   `height: 100%; overflow: hidden` and `#root` is exactly the viewport), while
+   every real scroller — the transcript, a panel body, the shell row, a dialog —
+   keeps its own `overflow` and is untouched by this.
 
    `clip` rather than `hidden`: `hidden` still permits programmatic scrolling, so
-   a `focus()` on an off-screen control could shift the whole page sideways. */
+   a `focus()` on an off-screen control could shift the whole page. */
 :global(html)[data-dsh-aqua][data-dsh-float],
 [data-dsh-aqua][data-dsh-float] :global(body) {
-  overflow-x: clip;
+  overflow: clip;
 }
 
 /* The plate becomes a card: inset from the window like the sidebar and the

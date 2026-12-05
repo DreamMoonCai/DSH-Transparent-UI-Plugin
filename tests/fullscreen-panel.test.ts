@@ -232,7 +232,7 @@ describe('the document never scrolls sideways', () => {
     // neither, and `body` holds children besides `#root` (the wallpaper layer,
     // the ambient scene, the edge-fade strips), so clipping `#root` never helped.
     expect(flat).toContain(':global(html)[data-dsh-aqua][data-dsh-float]')
-    expect(flat).toMatch(/:global\(html\)\[data-dsh-aqua\]\[data-dsh-float\],[\s\S]{0,120}:global\(body\) \{\r?\n  overflow-x: clip;/)
+    expect(flat).toMatch(/:global\(html\)\[data-dsh-aqua\]\[data-dsh-float\],[\s\S]{0,140}:global\(body\) \{\r?\n  overflow: clip;/)
   })
 
   it('is unconditional, since the bar appears without any fullscreen page', () => {
@@ -246,15 +246,16 @@ describe('the document never scrolls sideways', () => {
     expect(selector).not.toContain('fullscreen')
   })
 
-  it('takes only the horizontal axis', () => {
-    // Nothing scrolls vertically at the document level (the frame is
-    // `height: 100%; overflow: hidden`), while every real scroller keeps its own
-    // `overflow`.
+  it('clips BOTH axes, because a half-clip still leaves a scroller', () => {
+    // `overflow-x: clip` with `overflow-y: visible` does not stay half-clipped:
+    // CSS computes the visible axis to `auto`, so the viewport keeps a vertical
+    // scroller and a pressed pane can still summon it — a rotation pushes the far
+    // edge past the box, more than the fullscreen card's 12px margin.
     const at = flat.indexOf(':global(html)[data-dsh-aqua][data-dsh-float]')
     const open = flat.indexOf('{', at)
     const body = flat.slice(open + 1, flat.indexOf('}', open))
-    expect(body).toMatch(/overflow-x:\s*clip/)
-    expect(body).not.toMatch(/(^|[\s;])overflow\s*:/)
+    expect(body).toMatch(/(^|[\s;])overflow:\s*clip/)
+    expect(body).not.toMatch(/overflow-x:/)
   })
 
   it('uses clip rather than hidden', () => {

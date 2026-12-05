@@ -125,6 +125,11 @@
   `data-rightbar-fullscreen` on the frame at all, and the bar appeared with the
   sidebar collapsed and no page open. `overflow-x: clip` on `html` and `body` is
   unconditional now; every real scroller keeps its own `overflow`.
+  Both axes, not just the horizontal one: `overflow-x: clip` with `overflow-y`
+  left at `visible` does not stay half-clipped — CSS computes the `visible` axis
+  to `auto`, so the viewport keeps a vertical scroller and a pressed pane can
+  still summon it, because a rotation pushes the far edge past the box by more
+  than the fullscreen card's 12px margin.
 - Keep the fullscreen glow inside the page. The panel hangs far to the LEFT of the
   card that hosts it — the host sizes it `calc(100vw + 1px)` inside a column a few
   hundred pixels wide — so a glow positioned against the card was handed

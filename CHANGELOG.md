@@ -83,15 +83,17 @@
   own toggle in the 悬停效果 group instead of riding the master flag. They are DOM
   nodes, not CSS, so the flag mounts and drops them at runtime — from the mount
   path and from a live flip alike.
-- Leave one tooltip language. The app draws hover tips two ways: the host
-  `Tooltip` primitive (a near-black chip with white text, able to carry a
-  shortcut hint) and the platform `title` attribute (a white box drawn outside
-  the page's paint). The model selector wrote `title: triggerLabel`, and
-  `triggerLabel` is exactly the label and effort spans it renders as children —
-  the same three words a second time, in a second visual language. Those
-  redundant titles are now removed, so a hover reads the same everywhere. A
-  `title` that says something the element does not is kept: it is the only tip a
-  plugin can produce without importing the host's primitive.
+- Draw a platform `title` as the host's own tooltip chip. The app has two
+  tooltip mechanisms and they look nothing alike: the host `Tooltip` primitive
+  is a near-black chip on `--dsw-alias-tooltip-bg` with white text, while the
+  platform `title` attribute is a white rectangle drawn by the OS outside the
+  page's paint. `title-tips.ts` takes the string off the attribute and draws the
+  chip with the primitive's own tokens and geometry, so a tip on a model picker
+  and a tip on the stop button read as one control language. The attribute moves
+  to `data-dsh-tip-label` rather than being dropped, so "theme off" restores the
+  stock browser tip. An earlier attempt at this was reverted because the chip
+  raced the platform; the attribute is now removed in the same pass that reads it
+  and the observer watches `title` as an attribute.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

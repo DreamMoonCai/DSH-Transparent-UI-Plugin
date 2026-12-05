@@ -22,6 +22,7 @@ import { startSeamStamper } from './seam-stamper.ts'
 import { mountWhale, type WhaleHandle } from './whale.ts'
 import { mountMesh, type MeshHandle } from './mesh.ts'
 import { startSpotlight, SPOTLIGHT_ATTRIBUTE, PRESS_ATTRIBUTE } from './spotlight.ts'
+import { startTitleTips } from './title-tips.ts'
 
 /** html attribute selecting the Aqua layer: CSS hooks and ambient effects. */
 export const AQUA_ATTRIBUTE = 'data-dsh-aqua'
@@ -654,6 +655,7 @@ export class AquaLayer {
   private themeListener: (() => void) | undefined
   private seamDisposer: (() => void) | undefined
   private spotlightDisposer: (() => void) | undefined
+  private titleTipDisposer: (() => void) | undefined
   private whaleHandle: WhaleHandle | undefined
   private meshHandle: MeshHandle | undefined
   /** Object URL of the current large-video wallpaper (revoked on replace). */
@@ -1158,6 +1160,7 @@ export class AquaLayer {
     this.mountFluid()
     this.startSeamStamper()
     this.startSpotlightFeed()
+    this.startTitleTips()
     this.syncWhale()
     this.syncMesh()
   }
@@ -1227,6 +1230,8 @@ export class AquaLayer {
     removePageFades()
     this.seamDisposer?.()
     this.seamDisposer = undefined
+    this.titleTipDisposer?.()
+    this.titleTipDisposer = undefined
   }
 
   /** Attach the fluid shader and the interaction feeds. */
@@ -1271,6 +1276,18 @@ export class AquaLayer {
   private startSeamStamper(): void {
     if (this.seamDisposer !== undefined) return
     this.seamDisposer = startSeamStamper()
+  }
+
+  /**
+   * Attach the platform-tip takeover (idempotent per mount).
+   *
+   * `title=` is drawn by the OS outside the page's paint, so the only way to
+   * keep one tooltip language is to take the string off the attribute and draw
+   * the chip here with the host's own tooltip tokens.
+   */
+  private startTitleTips(): void {
+    if (this.titleTipDisposer !== undefined) return
+    this.titleTipDisposer = startTitleTips()
   }
 
   /** Attach the cursor-spotlight pointer feeds (idempotent per mount). */

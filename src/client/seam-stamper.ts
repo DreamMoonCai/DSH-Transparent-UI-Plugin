@@ -127,47 +127,10 @@ function stamp(seam: Seam): void {
   }
 }
 
-
-/**
- * Drop a `title` that only repeats the element's own visible text.
- *
- * The app has two tooltip mechanisms and they look nothing alike: the host's
- * `Tooltip` primitive paints a near-black chip with white text (and can carry a
- * shortcut hint), while the platform `title` attribute is a white box drawn
- * outside the page's paint that no stylesheet here can reach. Where the `title`
- * says exactly what the element already says — the model selector writes
- * `title: triggerLabel`, and `triggerLabel` IS the label span plus the effort
- * span it renders as children — it carries no information at all, and reading
- * the same words again in a second visual language is what made the pair feel
- * inconsistent. Those are removed here.
- *
- * A `title` that says something the element does not is kept: it is the only
- * tooltip a plugin can produce without importing the host's primitive, and
- * dropping it would trade an inconsistency for a missing hint.
- */
-function stripRedundantTitles(): void {
-  for (const el of document.querySelectorAll<HTMLElement>('[title]')) {
-    const raw = el.getAttribute('title')
-    if (raw === null) continue
-    // `white-space: pre-line` collapses differently from `textContent`, so both
-    // sides are normalised before the comparison.
-    const tip = raw.replace(/\s+/g, ' ').trim()
-    if (tip === '') { el.removeAttribute('title'); continue }
-        const own = (el.textContent ?? '').replace(/\s+/g, ' ').trim()
-    if (own === tip) { el.removeAttribute('title'); continue }
-    // A joined label and its parts differ only in the punctuation between them:
-    // `A · B` against two sibling spans reading `AB`. Compare the alphanumerics
-    // and the two are the same string, which is the test that matters — the tip
-    // says nothing the control does not already say.
-    const letters = (text: string): string => text.replace(/[^\p{L}\p{N}]/gu, '')
-    if (letters(own) !== '' && letters(own) === letters(tip)) el.removeAttribute('title')
-  }
-}
-
 function stampAll(): void {
   for (const seam of SEAMS) stamp(seam)
-  stripRedundantTitles()
 }
+
 
 /**
  * Stamp the seams once, then keep them stamped as React remounts nodes.
@@ -176,15 +139,6 @@ function stampAll(): void {
 export function startSeamStamper(): () => void {
   stampAll()
   const observer = new MutationObserver(() => { stampAll() })
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    // The title sweep rides this observer rather than starting a second one:
-    // React rewrites `title` on every render of the owning component, so a
-    // childList-only watch would let the platform box return on the first
-    // re-render after the initial sweep.
-    attributes: true,
-    attributeFilter: ['title'],
-  })
+  observer.observe(document.documentElement, { childList: true, subtree: true })
   return () => { observer.disconnect() }
 }

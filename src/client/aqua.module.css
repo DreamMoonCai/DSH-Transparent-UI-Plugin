@@ -1162,6 +1162,40 @@ html[data-dsh-float][data-dsh-aqua-wallpaper][data-dsh-aqua-media='video'] body[
    transient, its label is white by design, and it has to stay legible against
    whatever it covers. Its surface is `--dsw-alias-tooltip-bg`; the skin only
    gives it the frost family's radius and a shadow so it belongs. */
+
+/* A platform `title=` taken over by `title-tips.ts` and drawn here.
+
+   The recipe is the host primitive's own, copied value for value from
+   `.hxWHXa_bubble`: `--dsw-alias-tooltip-bg` (bluish-850 = `#2c2c2e`),
+   `--dsw-alias-tooltip-label` (white), `--dsw-radius-sm`, 13px/20px,
+   `3px 7px` padding. That is the point of the module — a tip on a plugin control
+   and a tip on a shell control have to be the same chip, and matching the values
+   is what makes them the same. `pre-line` keeps a multi-line label readable, and
+   `pointer-events: none` keeps the chip from stealing the pointer that holds it
+   open. */
+[data-dsh-tip] {
+  position: fixed;
+  z-index: 1200;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(50vw, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 3px 7px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-tooltip-bg);
+  color: var(--dsw-alias-tooltip-label);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(2, 6, 14, 0.28);
+}
+
+[data-dsh-tip][hidden] {
+  display: none;
+}
+
 [data-dsh-float] [role='tooltip'] {
   border: 0;
   backdrop-filter: none;

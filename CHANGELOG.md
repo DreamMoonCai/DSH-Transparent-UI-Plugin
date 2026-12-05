@@ -70,6 +70,19 @@
   (#4176e6) with a white glyph. It keeps the hue as a frost-scaled tint over the
   card rather than a solid fill, takes the hue as its glyph colour so the arrow
   stays visible on a pale disc, and rides the same rules for all three glyphs.
+- Give the theme a page of its own. The knobs lived only in Settings → General,
+  so the skin had no surface in the app itself. There is now a `玻璃主题` entry in
+  the left rail: `sidebar.panellist` for the icon and `main` under the same key
+  for the page, which is the pair the host navigates between. The page mounts the
+  same row component, so the settings have one implementation; the General row is
+  gone rather than duplicated. `src/slot-contract.d.ts` declares those two seats
+  locally because `dsh-client-ui-layout` ships runtime JS only — without it a
+  `main` registration does not type-check.
+- Make the page edge fade switchable. The two 13px frosted strips at the top and
+  bottom read as an extra wash over the content to some eyes, so they get their
+  own toggle in the 悬停效果 group instead of riding the master flag. They are DOM
+  nodes, not CSS, so the flag mounts and drops them at runtime — from the mount
+  path and from a live flip alike.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

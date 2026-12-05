@@ -44,6 +44,8 @@ export interface AquaRowState {
   spotlight: boolean
   /** Hover press-down for the glass panes. */
   press: boolean
+  /** Page edge fade: the 13px frosted strips at the top and bottom. */
+  edgeFade: boolean
   /** Monotonic revision; -1 until first sync so revision 0 lands as a change. */
   revision: number
 }
@@ -65,6 +67,7 @@ export interface AquaSettingsPayload {
   mesh: boolean
   spotlight: boolean
   press: boolean
+  edgeFade: boolean
 }
 
 /** Declared action shape giving the exported factory a stable return type. */
@@ -94,6 +97,7 @@ export function createAquaRowStore(): EngineStoreHandle<AquaRowState, AquaRowAct
       mesh: true,
       spotlight: true,
       press: true,
+      edgeFade: true,
       revision: -1,
     }),
     actions: {
@@ -114,6 +118,7 @@ export function createAquaRowStore(): EngineStoreHandle<AquaRowState, AquaRowAct
         d.mesh = next.mesh
         d.spotlight = next.spotlight
         d.press = next.press
+        d.edgeFade = next.edgeFade
         d.revision = revision
       },
     },

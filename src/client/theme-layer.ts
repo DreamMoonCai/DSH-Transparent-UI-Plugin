@@ -296,6 +296,8 @@ export interface AquaSettings {
   spotlight: boolean
   /** Hover press-down: the pane under the cursor sinks a touch (tactile depth). */
   press: boolean
+  /** Page edge fade: a 13px frosted strip at the top and bottom of the app. */
+  edgeFade: boolean
 }
 
 /** First-run wallpaper slot: no media, neutral knobs. */
@@ -320,6 +322,7 @@ const SETTINGS_DEFAULTS: AquaSettings = {
   mesh: true,
   spotlight: true,
   press: true,
+  edgeFade: true,
   fluidHue: 320,
   fluidDepth: 25,
 }
@@ -357,6 +360,7 @@ const CRITTERS_KEY = 'dsh.ui-aqua.critters'
 const MESH_KEY = 'dsh.ui-aqua.mesh'
 const SPOTLIGHT_KEY = 'dsh.ui-aqua.spotlight'
 const PRESS_KEY = 'dsh.ui-aqua.press'
+const EDGE_FADE_KEY = 'dsh.ui-aqua.edgeFade'
 
 /** Clamp a numeric knob into its sane range. */
 function clampSetting(key: NumericKey, value: number): number {
@@ -589,6 +593,24 @@ function writeSpotlight(value: boolean): void {
 }
 
 /** Read the hover-press flag (absent means on). */
+/** Read the page-edge-fade flag (absent means on, matching the shipped look). */
+function readEdgeFade(): boolean {
+  try {
+    const raw = localStorage.getItem(EDGE_FADE_KEY)
+    return raw === null ? true : raw === 'true'
+  } catch {
+    return true
+  }
+}
+
+/** Persist the page-edge-fade flag. */
+function writeEdgeFade(value: boolean): void {
+  try {
+    localStorage.setItem(EDGE_FADE_KEY, String(value))
+  } catch {
+    /* in-memory state still applies for this tab */
+  }
+}
 function readPress(): boolean {
   try {
     // One-shot migration: the entrance-rise key from the earlier iteration
@@ -662,6 +684,7 @@ export class AquaLayer {
           || key === WALLPAPER_KEYS.light || key === WALLPAPER_KEYS.dark
           || key === BACKGROUND_KEY || key === MODE_KEY || key === WHALE_KEY
           || key === CRITTERS_KEY || key === MESH_KEY || key === SPOTLIGHT_KEY || key === PRESS_KEY
+          || key === EDGE_FADE_KEY
         if (settingsChanged) {
           this.reloadSettings()
           if (this.enabled) { this.applySettings(); this.applyTokens(); this.applyFluidPalettes(); this.syncWhale(); this.syncMesh() }
@@ -775,6 +798,7 @@ export class AquaLayer {
       mesh: readMesh(),
       spotlight: readSpotlight(),
       press: readPress(),
+      edgeFade: readEdgeFade(),
     }
   }
 
@@ -902,6 +926,14 @@ export class AquaLayer {
     if (this.enabled) this.applySettings()
   }
 
+  /** Set the page-edge-fade flag. */
+  setEdgeFade(value: boolean): void {
+    if (value === this.settings.edgeFade) return
+    this.settings.edgeFade = value
+    writeEdgeFade(value)
+    if (this.enabled) this.applySettings()
+  }
+
   /** Set a scheme's wallpaper blur radius (px). */
   setWallpaperBlur(value: number, scheme: AquaScheme = this.scheme()): void {
     this.patchWallpaperKnob(scheme, 'blur', value)
@@ -975,6 +1007,9 @@ export class AquaLayer {
     // compat keeps the stock layout, so neither effect applies there.
     document.documentElement.toggleAttribute(SPOTLIGHT_ATTRIBUTE, !compat && this.settings.spotlight)
     document.documentElement.toggleAttribute(PRESS_ATTRIBUTE, !compat && this.settings.press)
+    // The edge bands are DOM nodes rather than CSS, so a live flip has to
+    // mount or drop them here; `mount()` calls the same helper.
+    this.syncEdgeFade()
 
     // Backdrop source: flip the ambient container between fluid and wallpaper.
     // A scheme whose slot is empty keeps the fluid board, so clearing one
@@ -1117,7 +1152,7 @@ export class AquaLayer {
   private mount(): void {
     document.documentElement.setAttribute(AQUA_ATTRIBUTE, '')
     ensureAmbientScene()
-    ensurePageFades()
+    this.syncEdgeFade()
     this.applySettings()
     this.applyTokens()
     this.mountFluid()
@@ -1125,6 +1160,19 @@ export class AquaLayer {
     this.startSpotlightFeed()
     this.syncWhale()
     this.syncMesh()
+  }
+
+  /**
+   * Mount or drop the page edge-fade bands to match enabled + the edgeFade flag.
+   *
+   * The bands are two 13px frosted strips pinned to the top and bottom of the
+   * viewport. They are the one decoration that some users read as an extra wash
+   * over the content rather than as depth, so they get their own switch instead
+   * of riding the master flag.
+   */
+  private syncEdgeFade(): void {
+    if (this.enabled && this.settings.edgeFade) ensurePageFades()
+    else removePageFades()
   }
 
   /** Mount or drop the particle whale to match enabled + the whale flag. */

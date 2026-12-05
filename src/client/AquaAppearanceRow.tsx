@@ -51,6 +51,8 @@ export interface AquaAppearanceRowInjected {
   setSpotlight: (value: boolean) => void
   /** Set the hover-press flag. */
   setPress: (value: boolean) => void
+  /** Set the page edge-fade flag. */
+  setEdgeFade: (value: boolean) => void
   /** Set a scheme's wallpaper blur radius, px. */
   setWallpaperBlur: (value: number, scheme?: AquaScheme) => void
   /** Set a scheme's wallpaper frost veil, 0-100. */
@@ -74,7 +76,7 @@ export type AquaAppearanceRowComponentProps =
 export function AquaAppearanceRow(props: AquaAppearanceRowComponentProps) {
   const {
     t, setEnabled, setMode, setBlur, setFrost, setFluidHue, setFluidDepth, setBgBrightness,
-    setBackground, setWallpaper, setWhale, setCritters, setMesh, setSpotlight, setPress,
+    setBackground, setWallpaper, setWhale, setCritters, setMesh, setSpotlight, setPress, setEdgeFade,
     setWallpaperBlur, setWallpaperFrost, setVideoBlur, setVideoBrightness, useStore,
   } = props
   const enabled = useStore(s => s.enabled)
@@ -92,6 +94,7 @@ export function AquaAppearanceRow(props: AquaAppearanceRowComponentProps) {
   const mesh = useStore(s => s.mesh)
   const spotlight = useStore(s => s.spotlight)
   const press = useStore(s => s.press)
+  const edgeFade = useStore(s => s.edgeFade)
   // The scheme whose slot currently paints the page; the other one is stored
   // for later but does not affect the live backdrop.
   const activeScheme: AquaScheme = dark ? 'dark' : 'light'
@@ -277,6 +280,20 @@ export function AquaAppearanceRow(props: AquaAppearanceRowComponentProps) {
                   {press && <CheckIcon />}
                 </span>
                 {press ? t('aqua.enable') : t('aqua.disable')}
+              </button>
+            </div>
+            <div className={css.row}>
+              <span className={css.rowLabel}>{t('aqua.edgeFade')}</span>
+              <button
+                type="button"
+                className={edgeFade ? css.toggleOn : css.toggle}
+                aria-pressed={edgeFade}
+                onClick={() => { setEdgeFade(!edgeFade) }}
+              >
+                <span className={css.check}>
+                  {edgeFade && <CheckIcon />}
+                </span>
+                {edgeFade ? t('aqua.enable') : t('aqua.disable')}
               </button>
             </div>
           </div>

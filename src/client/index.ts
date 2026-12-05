@@ -12,6 +12,7 @@ import type { BoundActions } from '@deepseek-ai/dsh-client-ui-slots'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { AquaAppearanceRow, type AquaAppearanceRowInjected } from './AquaAppearanceRow.tsx'
+import { AquaPanelIcon, AquaPanelPage } from './panel-page.tsx'
 import { createAquaRowStore, type AquaSettingsPayload } from './settings-store.ts'
 import { en, NS, zh } from './locales.ts'
 import { AquaLayer } from './theme-layer.ts'
@@ -59,6 +60,7 @@ export function apply(ctx: ClientContext): void {
       mesh: s.mesh,
       spotlight: s.spotlight,
       press: s.press,
+      edgeFade: s.edgeFade,
     }
   }
   const sync = (): void => {
@@ -131,6 +133,10 @@ export function apply(ctx: ClientContext): void {
         layer.setPress(press)
         sync()
       },
+      setEdgeFade: (edgeFade) => {
+        layer.setEdgeFade(edgeFade)
+        sync()
+      },
       setWallpaperBlur: (wallpaperBlur, scheme) => {
         layer.setWallpaperBlur(wallpaperBlur, scheme)
         sync()
@@ -150,16 +156,28 @@ export function apply(ctx: ClientContext): void {
     }
   }
 
-  // Glass knobs row in the General section, directly under Appearance (10).
-  ctx.slots.inject('settings.general.item', () => ctx.slots.register({
-    name: 'settings.general.item',
-    id: 'aqua',
-    // 0.2.2 ships appearance at 10, font-size at 11 and the transcript-view
-    // group at 12; 11.5 keeps this row directly under the font row without
-    // tying either host registration (ties fall back to plugin load order).
-    order: 11.5,
+  // The theme's own page: an icon in the left rail, and the main column under
+  // the same key. The host does the navigation, so no `selectPanel` call is
+  // needed; the settings themselves stay in ONE component, mounted here and in
+  // the General section.
+  const PANEL_ID = 'aqua'
+  // The rail reads `label` for the tooltip; binding the namespace keeps it in
+  // step with the rest of the copy instead of pinning a literal here.
+  const panelLabel = ctx.locale.bind(NS)
+  ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist',
+    id: PANEL_ID,
+    order: 20,
+    label: () => panelLabel('aqua.title'),
+  }, AquaPanelIcon))
+
+  ctx.slots.inject('main', () => ctx.slots.register({
+    name: 'main',
+    key: PANEL_ID,
     store: appearanceStore,
     locale: NS,
     inject: appearanceInjected,
-  }, AquaAppearanceRow))
+  }, AquaPanelPage))
+
+
 }

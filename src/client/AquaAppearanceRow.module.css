@@ -283,3 +283,17 @@
   line-height: 18px;
   color: var(--dsw-alias-state-business-primary);
 }
+
+
+/* The page shell. The row was written for a settings card, where it sits inside
+   a padded column; a page needs its own measure and gutters so a 4vw-wide
+   window does not stretch a 92px label row across the whole frame. */
+.panelPage {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4px 24px 32px;
+}

@@ -83,6 +83,15 @@
   own toggle in the 悬停效果 group instead of riding the master flag. They are DOM
   nodes, not CSS, so the flag mounts and drops them at runtime — from the mount
   path and from a live flip alike.
+- Leave one tooltip language. The app draws hover tips two ways: the host
+  `Tooltip` primitive (a near-black chip with white text, able to carry a
+  shortcut hint) and the platform `title` attribute (a white box drawn outside
+  the page's paint). The model selector wrote `title: triggerLabel`, and
+  `triggerLabel` is exactly the label and effort spans it renders as children —
+  the same three words a second time, in a second visual language. Those
+  redundant titles are now removed, so a hover reads the same everywhere. A
+  `title` that says something the element does not is kept: it is the only tip a
+  plugin can produce without importing the host's primitive.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

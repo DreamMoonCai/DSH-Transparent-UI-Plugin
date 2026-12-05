@@ -185,6 +185,14 @@
   — it is a literal string in the plugin's source — but it is not ours either, and
   lightningcss rewrites every bare class selector in this sheet to
   `.<hash>_<name>`. A rewritten `.tk-change` matches nothing at all.
+- Give those cards back their hover. The row wash was 26% white, which on a card
+  that is already white glass is a no-op — it changed nothing the eye could see.
+  The host's own hover is an INK wash (`--dsw-alias-interactive-bg-hover` =
+  `rgba(63, 118, 216, .08)`), and every other row in that panel uses it; these
+  rows now take the same ink at 14%, which is above the threshold of noticing on
+  the brighter fill. The head row had lost its hover for a different reason: the
+  card's new fill sat over the host's `:where([data-session-panel-row]...)` wash
+  at (0,1,0), so the head gets its own rule at the card radius.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

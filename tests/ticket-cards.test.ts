@@ -50,3 +50,38 @@ describe("the ticket assistant's session cards", () => {
     )
   })
 })
+
+
+describe('the row and head hover on those cards', () => {
+  it('washes with ink, not with white', () => {
+    // A white wash on a card that is already white glass is a no-op: 26% white
+    // over the fill changed nothing the eye could see. The host's own hover is an
+    // INK wash — `--dsw-alias-interactive-bg-hover` is rgba(63,118,216,.08) — and
+    // that is what every other row in that panel uses.
+    const rule = flat.slice(flat.indexOf(':global(.tk-rows) > :global(.tk-row):hover'))
+    const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'))
+    expect(body).toContain('rgb(63 118 216)')
+    expect(body).not.toContain('rgb(255 255 255)')
+  })
+
+  it('raises the density above the host 8% ink, which read as nothing here', () => {
+    const rule = flat.slice(flat.indexOf(':global(.tk-rows) > :global(.tk-row):hover'))
+    const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'))
+    expect(body).toContain('calc(14% * var(--dsh-aqua-frost, 1))')
+  })
+
+  it('keeps the head row round on both ends while it is hovered', () => {
+    // The head is the card's top band: rounded at the top always, and at the
+    // bottom only when no rows are expanded under it.
+    const outer = flat.slice(flat.indexOf(':global(.tk-change) > :global(.tk-head):hover'))
+    expect(outer.slice(outer.indexOf('{') + 1, outer.indexOf('}'))).toContain('border-radius: 14px 14px 0 0')
+    const solo = flat.slice(flat.indexOf(':global(.tk-change:not(:has(> .tk-rows))) > :global(.tk-head):hover'))
+    expect(solo.slice(solo.indexOf('{') + 1, solo.indexOf('}'))).toContain('border-radius: 14px')
+  })
+
+  it('keeps a dark hover, in the dark ink', () => {
+    const rule = flat.slice(flat.indexOf('body[data-ds-dark-theme] :global(.tk-rows) > :global(.tk-row):hover'))
+    const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'))
+    expect(body).toContain('rgb(126 164 223)')
+  })
+})

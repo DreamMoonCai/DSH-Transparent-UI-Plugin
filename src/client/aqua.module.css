@@ -4023,6 +4023,19 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.16);
 }
 
+/* The head row answers the pointer with the host's ink wash, which is what the
+   `[data-session-panel-row]` rule in the session-panel sheet already does. It is
+   named again here only to raise its density: 8% ink over the card's new, brighter
+   fill was below the threshold of noticing. */
+[data-dsh-float] :global(.tk-change) > :global(.tk-head):hover {
+  border-radius: 14px 14px 0 0;
+  background: color-mix(in srgb, rgb(63 118 216) calc(12% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
+[data-dsh-float] :global(.tk-change:not(:has(> .tk-rows))) > :global(.tk-head):hover {
+  border-radius: 14px;
+}
+
 /* The fact rows are transparent by design; only their radius and their hover
    wash need to agree with the card they sit in. */
 [data-dsh-float] :global(.tk-rows) > :global(.tk-row) {
@@ -4030,7 +4043,7 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
 }
 
 [data-dsh-float] :global(.tk-rows) > :global(.tk-row):hover:not(:disabled) {
-  background: color-mix(in srgb, rgb(255 255 255) calc(26% * var(--dsh-aqua-frost, 1)), transparent);
+  background: color-mix(in srgb, rgb(63 118 216) calc(14% * var(--dsh-aqua-frost, 1)), transparent);
 }
 
 /* The `+N -M` pair keeps the diff inks the rest of the sheet uses, so a count
@@ -4057,7 +4070,7 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
 }
 
 [data-dsh-float] body[data-ds-dark-theme] :global(.tk-rows) > :global(.tk-row):hover:not(:disabled) {
-  background: color-mix(in srgb, rgb(226 236 250) calc(9% * var(--dsh-aqua-frost, 1)), transparent);
+  background: color-mix(in srgb, rgb(126 164 223) calc(18% * var(--dsh-aqua-frost, 1)), transparent);
 }
 
 /* ---------- The scroll-to-bottom pill.

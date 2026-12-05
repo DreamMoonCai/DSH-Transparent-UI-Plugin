@@ -94,6 +94,20 @@
   stock browser tip. An earlier attempt at this was reverted because the chip
   raced the platform; the attribute is now removed in the same pass that reads it
   and the observer watches `title` as an attribute.
+- Stop a fullscreen page summoning the root scrollbar. The host sizes the panel
+  `calc(100vw + 1px)` so a fractional device pixel ratio cannot leave a hairline
+  of the column at the right edge, but the app sets `html, body, #root { height:
+  100%; margin: 0 }` with no `overflow` — the root computes `visible`, which the
+  browser turns into `auto`. One pixel of overflow opened a scrollbar on `<html>`
+  and its lane is the flat band the screenshots showed at the far right, where the
+  glass stops short. `overflow: clip` on the root while `[data-rightbar-fullscreen]`
+  is set absorbs it (`clip` over `hidden`, which still permits programmatic
+  scrolling); the docked panel is untouched.
+- Round the page's bottom-right corner. The host rounds only the top-left, so on
+  Windows 11 a square inner corner poked into the rounded window. The panel and
+  its `::before` fill both take `--dsh-windows-content-radius`. The width is left
+  exactly as the host set it: `overflow: clip` already absorbs the extra pixel, and
+  narrowing the box would undo the hairline guard that pixel exists for.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

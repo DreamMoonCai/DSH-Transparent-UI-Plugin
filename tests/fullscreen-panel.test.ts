@@ -199,3 +199,73 @@ describe('the workbench panel in fullscreen', () => {
     expect(docked).toMatch(/isolation:\s*isolate/)
   })
 })
+
+/**
+ * The root scrollbar, and the page's bottom-right corner.
+ *
+ * The host sizes the fullscreen panel `calc(100vw + 1px)` on purpose: the extra
+ * pixel stops a fractional DPR from leaving a hairline of the column showing at
+ * the right edge. The app's own sheet sets `html, body, #root { height: 100%;
+ * margin: 0 }` and NO `overflow`, so the root computes `visible` — which the
+ * browser turns into `auto` at the viewport. One pixel of overflow therefore
+ * summoned a root scrollbar, and its lane is exactly what the screenshot showed:
+ * a flat band at the far right that the glass never covered, plus a square
+ * bottom-right corner because the panel was laid against `100vw` while the
+ * visible box had lost the lane.
+ */
+describe('the root scrollbar a fullscreen page summons', () => {
+  it('clips the root, because "overflow: visible" means "auto" there', () => {
+    const at = flat.indexOf(":has([data-rightbar-fullscreen])")
+    expect(at).toBeGreaterThan(-1)
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).toMatch(/overflow:\s*clip/)
+  })
+
+  it('hangs :has() off html itself, not off a descendant', () => {
+    // `html` is the element carrying this plugin's attributes, so a descendant
+    // combinator from it can never reach `html`. The first draft wrote
+    // `[data-dsh-float]:has(...) html`, which matches nothing at all.
+    expect(flat).toContain(':global(html)[data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen])')
+    expect(flat).not.toMatch(/\[data-dsh-aqua\]\[data-dsh-float\]:has\(\[data-rightbar-fullscreen\]\) :global\(html\)/)
+  })
+
+  it('uses clip rather than hidden', () => {
+    // `hidden` still allows programmatic scrolling, so a focus() anywhere could
+    // shift the page sideways and re-open the lane. `clip` forbids it.
+    const at = flat.indexOf(":has([data-rightbar-fullscreen])")
+    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    expect(body).not.toMatch(/overflow:\s*hidden/)
+  })
+
+  it('only applies while a fullscreen panel is presented', () => {
+    // The docked panel keeps its ordinary behaviour; there is no reason to lock
+    // the root for a card that fits inside the column.
+    const matches = flat.match(/:has\(\[data-rightbar-fullscreen\]\)/g) ?? []
+    expect(matches.length).toBeGreaterThan(0)
+  })
+
+  it('rounds the bottom-right corner on both the panel and its fill', () => {
+    // The host rounds only the TOP-left. The fill inherits the panel's computed
+    // corners, so the two have to be told together or the curve disagrees with
+    // the plate under it.
+    // Anchor on the declaration itself: the selector appears more than once
+    // (rank, corner) and the first one has no radius.
+    const at = flat.indexOf('border-bottom-right-radius: var(--dsh-windows-content-radius')
+    expect(at).toBeGreaterThan(-1)
+    const open = flat.lastIndexOf('{', at)
+    const selector = flat.slice(flat.lastIndexOf('}', open) + 1, open)
+    expect(selector).toContain("[data-sidebar-right-panel='fullscreen']")
+    expect(flat).toMatch(/\[data-sidebar-right-panel='fullscreen'\]::before \{[^}]*border-bottom-right-radius/)
+  })
+
+  it('does not narrow the panel, which would undo the host hairline guard', () => {
+    // `overflow: clip` absorbs the extra pixel. Narrowing the box as well would
+    // reintroduce the hairline the host added the pixel to prevent.
+    // The host's own `width` lives on the panel element from JS, not in this
+    // sheet, so the assertion is that this sheet does not add one.
+    const at = flat.indexOf('border-bottom-right-radius: var(--dsh-windows-content-radius')
+    const open = flat.lastIndexOf('{', at)
+    const body = flat.slice(open + 1, flat.indexOf('}', open))
+    expect(body).not.toMatch(/(^|[\s;])width\s*:/)
+  })
+})

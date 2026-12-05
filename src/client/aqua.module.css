@@ -1400,13 +1400,27 @@ html[data-dsh-float][data-dsh-aqua-wallpaper][data-dsh-aqua-media='video'] body[
    the same backdrop-root reason as the card above. */
 [data-dsh-aqua][data-dsh-float] [data-dsh-inputbar]:has([data-dsh-stats]) {
   position: relative;
+  box-sizing: border-box;
   /* z-index, not isolation: a stacking context is all this needs (it keeps the
      ::before glass above the in-flow transcript), while `isolation: isolate`
      would also make the slab a backdrop root and blind the "/" popup's blur
      in the fused state. */
   z-index: 8;
-  width: calc(var(--dsh-chat-content-width) + 32px);
-  max-width: none;
+  /* The host's own pattern, and the reason a narrow window clipped instead of
+     narrowing: `--dsh-chat-content-width` is
+     `clamp(680px, <viewport> * .64, 880px)` — its floor is a FIXED 680px, so a
+     window narrower than that cannot shrink the token. A pinned `width` plus
+     `max-width: none` therefore held the slab at 712px however small the window
+     got, and the overflow was clipped. `width: 100%` lets it shrink and
+     `max-width` caps it at the same value on a wide window, which is exactly
+     what `.GRgSLq_card` does with `width: 100%; max-width:
+     var(--dsh-composer-card-max-width)`. */
+  width: 100%;
+  /* `min()` because the slab has `padding: 0` — it carries the glass itself, so
+     the host's 16px side clearance is gone and something has to take its place
+     once the content width is wider than the window. 12px a side matches the
+     other panes' inset. */
+  max-width: min(calc(var(--dsh-chat-content-width) + 32px), calc(100% - 24px));
   margin: 0 auto 12px;
   padding: 0;
   border: 1px solid rgba(19, 45, 83, 0.26);
@@ -2417,7 +2431,10 @@ html[data-dsh-float][data-dsh-aqua-wallpaper][data-dsh-aqua-media='video'] body[
      was laid out inside a 24px strip and only its scrollbar showed. The fused slab
      above already carries `position: relative` + `z-index: 8`, which is the context
      the band needs. */
-  width: calc(var(--dsh-chat-content-width) + 32px);
+  /* Shrinks with the window for the same reason the slab does — see the note on
+     the fused rule above. The band is pinned to the slab, so it only has to
+     match it. */
+  width: 100%;
   max-width: none;
   margin: 0 auto;
   padding: 2px 16px;

@@ -163,6 +163,15 @@
   inner card is the surface. `:has([data-changes-hover-preview])` picks it out by
   what it contains rather than by the hashed class, and a dark counterpart carries
   one more compound so the dark card rule cannot repaint it.
+- Let the composer shrink in a narrow window. `--dsh-chat-content-width` is
+  `clamp(680px, <viewport> * .64, 880px)` — its floor is a FIXED 680px, so the
+  token cannot follow a window narrower than that. The slab had a pinned `width`
+  and `max-width: none`, which held it at 712px however small the window got, and
+  the frame clipped the overflow. It now follows the host's own pattern —
+  `width: 100%` with `max-width: min(<content width> + 32px, 100% - 24px)` — so a
+  wide window caps it where it always was and a narrow one keeps the 12px a side
+  the other panes use. `border-box` comes with it, since a 1px border on a `100%`
+  width would otherwise overflow its parent by 2px.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

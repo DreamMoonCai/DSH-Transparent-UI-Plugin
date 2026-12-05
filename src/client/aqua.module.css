@@ -454,9 +454,16 @@
 
    The selector hangs `:has()` on `html` itself — `html` carries this plugin's
    attributes, so a descendant combinator from it can never reach `html`. ---------- */
-:global(html)[data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen]),
-[data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen]) :global(body),
-[data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen]) :global(#root) {
+/* The gate is the PANEL's own attribute, not the frame's.
+   `data-rightbar-fullscreen` is written from `layoutInfo.rightbarFullscreen`, and
+   the host can present a fullscreen panel while that flag is still false — the
+   DevTools tree for the reported window shows `data-sidebar-right-panel=
+   "fullscreen"` on the panel with only `data-rightbar-collapsed` / `-instant` on
+   the frame. Gating on the frame therefore left the root unclipped and the
+   scrollbar in place. */
+:global(html)[data-dsh-aqua][data-dsh-float]:has([data-dsh-details] [data-sidebar-right-panel='fullscreen'][data-sidebar-right-open]),
+[data-dsh-aqua][data-dsh-float]:has([data-dsh-details] [data-sidebar-right-panel='fullscreen'][data-sidebar-right-open]) :global(body),
+[data-dsh-aqua][data-dsh-float]:has([data-dsh-details] [data-sidebar-right-panel='fullscreen'][data-sidebar-right-open]) :global(#root) {
   overflow: clip;
 }
 
@@ -506,6 +513,7 @@
    scrolling the transcript and the shell row still need, and `clip` over `hidden`
    because `hidden` would still let a `focus()` scroll the box sideways. */
 [data-dsh-aqua][data-dsh-float] [data-dsh-frame],
+[data-dsh-aqua][data-dsh-float] [class*='rightbarCol'],
 [data-dsh-aqua][data-dsh-float] [data-shell-bottom] {
   overflow-x: clip;
 }

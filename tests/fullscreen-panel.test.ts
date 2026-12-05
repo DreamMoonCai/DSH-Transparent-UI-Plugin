@@ -226,36 +226,62 @@ describe('the workbench panel in fullscreen', () => {
  * visible box had lost the lane.
  */
 describe('the root scrollbar a fullscreen page summons', () => {
+  // The panel's own attribute, which the host writes for the presentation. The
+  // frame's `data-rightbar-fullscreen` is NOT reliable: DevTools on the reported
+  // window showed the panel open while the frame carried only -collapsed /
+  // -instant.
+  const GATE = "[data-dsh-details] [data-sidebar-right-panel='fullscreen'][data-sidebar-right-open]"
+
   it('clips the root, because "overflow: visible" means "auto" there', () => {
-    const at = flat.indexOf(":has([data-rightbar-fullscreen])")
+    const at = flat.indexOf(':has(' + GATE + ')')
     expect(at).toBeGreaterThan(-1)
-    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    const open = flat.indexOf('{', at)
+    const body = flat.slice(open + 1, flat.indexOf('}', open))
     expect(body).toMatch(/overflow:\s*clip/)
+  })
+
+  it('gates on the PANEL attribute, not the frame one', () => {
+    // `data-rightbar-fullscreen` is written from `layoutInfo.rightbarFullscreen`,
+    // and the host can present a fullscreen panel while that flag is still
+    // false. The DevTools tree for the reported window shows
+    // `data-sidebar-right-panel="fullscreen"` on the panel with only
+    // `data-rightbar-collapsed` / `-instant` on the frame, so a frame gate left
+    // the root unclipped and the scrollbar in place.
+    expect(flat).toContain(':has(' + GATE + ')')
+    expect(flat).not.toContain(':has([data-rightbar-fullscreen])')
   })
 
   it('hangs :has() off html itself, not off a descendant', () => {
     // `html` is the element carrying this plugin's attributes, so a descendant
     // combinator from it can never reach `html`. The first draft wrote
     // `[data-dsh-float]:has(...) html`, which matches nothing at all.
-    expect(flat).toContain(':global(html)[data-dsh-aqua][data-dsh-float]:has([data-rightbar-fullscreen])')
-    expect(flat).not.toMatch(/\[data-dsh-aqua\]\[data-dsh-float\]:has\(\[data-rightbar-fullscreen\]\) :global\(html\)/)
+    expect(flat).toContain(':global(html)[data-dsh-aqua][data-dsh-float]:has(' + GATE + ')')
+    expect(flat).not.toContain(':has(' + GATE + ') :global(html)')
   })
 
   it('uses clip rather than hidden', () => {
     // `hidden` still allows programmatic scrolling, so a focus() anywhere could
     // shift the page sideways and re-open the lane. `clip` forbids it.
-    const at = flat.indexOf(":has([data-rightbar-fullscreen])")
-    const body = flat.slice(flat.indexOf('{', at), flat.indexOf('}', at))
+    const at = flat.indexOf(':has(' + GATE + ')')
+    const open = flat.indexOf('{', at)
+    const body = flat.slice(open + 1, flat.indexOf('}', open))
     expect(body).not.toMatch(/overflow:\s*hidden/)
+  })
+
+  it('also clips the frame and the bottom shell row', () => {
+    // Those two are the other boxes that can grow a horizontal bar when a track
+    // comes out a pixel wide or a pane paints past its column.
+    expect(flat).toContain('[data-dsh-aqua][data-dsh-float] [data-dsh-frame]')
+    expect(flat).toContain('[data-dsh-aqua][data-dsh-float] [data-shell-bottom]')
+    expect(flat).toMatch(/\[data-dsh-frame\],[\s\S]{0,120}overflow-x:\s*clip/)
   })
 
   it('only applies while a fullscreen panel is presented', () => {
     // The docked panel keeps its ordinary behaviour; there is no reason to lock
     // the root for a card that fits inside the column.
-    const matches = flat.match(/:has\(\[data-rightbar-fullscreen\]\)/g) ?? []
+    const matches = flat.match(/:has\(\[data-dsh-details\] \[data-sidebar-right-panel='fullscreen'\]\[data-sidebar-right-open\]\)/g) ?? []
     expect(matches.length).toBeGreaterThan(0)
   })
-
   it('rounds all four corners, since the page is a card now', () => {
     // The host rounds only the TOP-left. A floating card needs the other three,
     // and on Windows 11 the window itself is rounded there, so a square inner

@@ -14,7 +14,7 @@
  * stylesheet's `inset: 0` follows every reflow for free, so those panes let it.
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { ensureGlow, glassIsOwnBox, GLOW_ATTR } from '../src/client/spot-core'
+import { ensureGlow, glassIsOwnBox, glowHost, GLOW_ATTR } from '../src/client/spot-core'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -38,10 +38,19 @@ describe('which panes own their glow box', () => {
     expect(glassIsOwnBox(pane('<div data-composer-card></div>'))).toBe(false)
   })
 
-  it('a fullscreen workbench card is not', () => {
-    // The panel hangs leftward out of the card, so the glass is the panel.
+  it('a fullscreen workbench card IS, because the glow moved inside the panel', () => {
+    // It used to be false: the panel hung leftward out of the card, so the glow
+    // was positioned against the card and given a negative `left` — DevTools read
+    // `left: -434.382px` and the disc painted out in the transcript. The overlay
+    // now lives INSIDE the panel, which makes `inset: 0` the page's own box and
+    // lets the panel's `overflow: hidden` clip the fill to its rounded corners.
     const card = pane('<div data-sidebar-right-panel="fullscreen"></div>')
-    expect(glassIsOwnBox(card)).toBe(false)
+    expect(glassIsOwnBox(card)).toBe(true)
+  })
+
+  it('and the glow host for it is the panel, not the card', () => {
+    const card = pane('<div data-sidebar-right-panel="fullscreen" data-sidebar-right-open></div>')
+    expect(glowHost(card).getAttribute('data-sidebar-right-panel')).toBe('fullscreen')
   })
 
   it('the same card without a fullscreen panel is', () => {

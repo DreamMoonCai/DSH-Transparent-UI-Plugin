@@ -60,6 +60,28 @@ export function spotElements(): HTMLElement[] {
 const FULLSCREEN_PANEL = '[data-sidebar-right-panel="fullscreen"]'
 
 /**
+ * The element a pane's glow overlay belongs to.
+ *
+ * Almost always the pane itself: the glow is a `z-index: -1` child sized by
+ * `inset: 0`, so it follows the pane through every reflow. The fullscreen
+ * workbench page is the exception. Its panel hangs far to the LEFT of the card
+ * that hosts it — the host sizes it `calc(100vw + 1px)` inside a column a few
+ * hundred pixels wide — so a glow positioned against the card was handed a
+ * negative `left` (DevTools read `left: -434.382px`) and painted its disc out in
+ * the transcript, past the card the pointer was over.
+ *
+ * Putting the overlay INSIDE the panel fixes both halves at once: `inset: 0`
+ * makes it the page's own box, and the panel's `overflow: hidden` clips the fill
+ * to its rounded corners, so the highlight cannot spill past the plate either.
+ * @param spot - the stamped pane.
+ * @returns the element the glow should be appended to.
+ */
+export function glowHost(spot: HTMLElement): HTMLElement {
+  const panel = spot.querySelector<HTMLElement>(FULLSCREEN_PANEL)
+  return panel !== null && panel.hasAttribute('data-sidebar-right-open') ? panel : spot
+}
+
+/**
  * Does the pane's own padding box equal its visible glass?
  *
  * True for every plain pane — the sidebar column, a main panel page, a card in
@@ -76,7 +98,9 @@ const FULLSCREEN_PANEL = '[data-sidebar-right-panel="fullscreen"]'
  */
 export function glassIsOwnBox(spot: HTMLElement): boolean {
   if (spot.querySelector('[data-composer-card]') !== null) return false
-  return spot.querySelector<HTMLElement>(FULLSCREEN_PANEL) === null
+  // A fullscreen page is the third case: its glow lives INSIDE the panel (see
+  // `glowHost`), so `inset: 0` is again the right box and no numbers are needed.
+  return true
 }
 
 /**
@@ -196,12 +220,13 @@ export function glassLocalRect(spot: HTMLElement): { left: number; top: number; 
 
 /** Ensure the pane carries exactly one glow overlay div. */
 export function ensureGlow(spot: HTMLElement): HTMLElement {
-  let glow = spot.querySelector<HTMLElement>(`:scope > [${GLOW_ATTR}]`)
+  const host = glowHost(spot)
+  let glow = host.querySelector<HTMLElement>(`:scope > [${GLOW_ATTR}]`)
   if (glow === null) {
     glow = document.createElement('div')
     glow.setAttribute(GLOW_ATTR, '')
     glow.setAttribute('aria-hidden', 'true')
-    spot.appendChild(glow)
+    host.appendChild(glow)
   }
   // A pane that IS its own glass never gets an inline box: `inset: 0` in the
   // stylesheet follows the pane through every reflow, while a number measured

@@ -115,6 +115,19 @@
   track comes out a pixel wide or a pane paints past its column; `overflow-x:
   clip` on the frame and the shell row removes the bar without touching the
   vertical scrolling the transcript still needs.
+- Gate the fullscreen clips on the panel, not the frame. `data-rightbar-fullscreen`
+  comes from `layoutInfo.rightbarFullscreen`, and the host can present a fullscreen
+  panel while that flag is still false: the DevTools tree for the reported window
+  shows `data-sidebar-right-panel="fullscreen"` on the panel with only
+  `data-rightbar-collapsed` / `-instant` on the frame. The root stayed unclipped and
+  the scrollbar stayed. The gate is the panel's own attribute now.
+- Keep the fullscreen glow inside the page. The panel hangs far to the LEFT of the
+  card that hosts it — the host sizes it `calc(100vw + 1px)` inside a column a few
+  hundred pixels wide — so a glow positioned against the card was handed
+  `left: -434.382px` and painted its disc out in the transcript, past the plate the
+  pointer was over. The overlay is appended inside the panel now, which makes
+  `inset: 0` the page's own box and lets the panel's `overflow: hidden` clip the fill
+  to its rounded corners.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

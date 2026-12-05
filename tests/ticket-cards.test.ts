@@ -138,3 +138,36 @@ describe("the ticket assistant's diff viewer", () => {
     expect(flat).toContain('[data-dsh-float] body[data-ds-dark-theme] :global(.tk-dv-file) {')
   })
 })
+
+describe('the filter field in both file trees', () => {
+  it('reaches the wrap the Input primitive paints', () => {
+    // Both callers hand a class to the host's `Input`, and that class lands on the
+    // WRAP — `span.Vy5Lya_wrap` — which is the element carrying
+    // `background: var(--dsw-alias-bg-layer-1)`, an opaque #FFFFFF. Addressing the
+    // inner `input` would have done nothing: it is already `background: 0 0`.
+    expect(flat).toContain("[data-forge-file-tree] [class*='searchInput']")
+    expect(flat).toContain(':global(.tk-dv-tree-input)')
+  })
+
+  it('turns the opaque fill into a well of the glass', () => {
+    const rule = flat.slice(flat.indexOf("[data-forge-file-tree] [class*='searchInput'],"))
+    const body = rule.slice(rule.indexOf('{') + 1, rule.indexOf('}'))
+    expect(body).toMatch(/background: color-mix\(in srgb, rgb\(255 255 255\)/)
+    expect(body).toMatch(/inset 0 1px 0 rgba\(255, 255, 255, 0\.48\)/)
+  })
+
+  it('answers focus with the brand ring, and hover with a firmer edge', () => {
+    expect(flat).toContain("[data-forge-file-tree] [class*='searchInput']:focus-within")
+    expect(flat).toContain(':global(.tk-dv-tree-input):focus-within')
+    expect(flat).toContain("[data-forge-file-tree] [class*='searchInput']:hover")
+  })
+
+  it('has a dark variant for both', () => {
+    expect(flat).toContain(
+      "[data-dsh-float] body[data-ds-dark-theme] [data-forge-file-tree] [class*='searchInput'],",
+    )
+    expect(flat).toContain(
+      '[data-dsh-float] body[data-ds-dark-theme] :global(.tk-dv-tree-input) {',
+    )
+  })
+})

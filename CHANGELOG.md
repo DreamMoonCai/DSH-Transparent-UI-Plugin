@@ -205,6 +205,13 @@
   behind it is the plate), each file card takes the recipe the forge panel's
   cards use next door, and the diff tints drop to the same quarter density so a
   changed line reads as a tint rather than a strip of paint.
+- Glass the filter field in both file trees. The forge panel and the ticket
+  panel each draw it with the host's `Input` primitive, whose wrap is
+  `background: var(--dsw-alias-bg-layer-1)` — an opaque #FFFFFF in float mode —
+  so the one control in each tree was a white slab on the glass, and the
+  「全部 N 个文件」 dropdown mounts a second one inside its menu. The class each
+  caller passes lands on that wrap, so `searchInput` and `tk-dv-tree-input` are
+  the seams; the field is a recessed well now, with the brand ring on focus.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.

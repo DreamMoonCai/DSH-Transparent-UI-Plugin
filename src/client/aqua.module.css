@@ -4160,6 +4160,69 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
   border-color: rgba(148, 180, 220, 0.16);
 }
 
+/* ---------- The filter field, in the forge panel and in the ticket panel.
+
+   Both draw it with the host's `Input` primitive, which is a rounded box with
+
+     background: var(--dsw-alias-bg-layer-1)
+
+   — an opaque `#FFFFFF` in float mode. So the one control in each of those trees
+   was a white slab sitting on the glass: the left pane of the diff viewer, and
+   the dump the 「全部 N 个文件」 dropdown opens, which is a second `ChangedFiles`
+   mounted inside a menu.
+
+   The seam is the class each caller passes to that primitive — `searchInput` in
+   the forge tree (the hash in front of it moves, the stem does not) and
+   `tk-dv-tree-input` in the ticket tree. Both land on the wrap, which is the
+   element that paints the fill, so the field becomes a recessed well of the
+   glass instead of a chip of paper on it. ---------- */
+[data-dsh-float] [data-forge-file-tree] [class*='searchInput'],
+[data-dsh-float] :global(.tk-dv-tree-input) {
+  border-color: rgba(19, 45, 83, 0.16);
+  background: color-mix(in srgb, rgb(255 255 255) calc(46% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 2px rgba(19, 45, 83, 0.06);
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+[data-dsh-float] [data-forge-file-tree] [class*='searchInput']:hover,
+[data-dsh-float] :global(.tk-dv-tree-input):hover {
+  border-color: rgba(19, 45, 83, 0.24);
+}
+
+[data-dsh-float] [data-forge-file-tree] [class*='searchInput']:focus-within,
+[data-dsh-float] :global(.tk-dv-tree-input):focus-within {
+  border-color: var(--dsw-alias-state-business-primary);
+  background: color-mix(in srgb, rgb(255 255 255) calc(64% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-business-primary) calc(18% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-forge-file-tree] [class*='searchInput'],
+[data-dsh-float] body[data-ds-dark-theme] :global(.tk-dv-tree-input) {
+  border-color: rgba(148, 180, 220, 0.22);
+  background: color-mix(in srgb, rgb(226 236 250) calc(9% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 2px rgba(2, 6, 14, 0.24);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-forge-file-tree] [class*='searchInput']:hover,
+[data-dsh-float] body[data-ds-dark-theme] :global(.tk-dv-tree-input):hover {
+  border-color: rgba(148, 180, 220, 0.32);
+}
+
+[data-dsh-float] body[data-ds-dark-theme] [data-forge-file-tree] [class*='searchInput']:focus-within,
+[data-dsh-float] body[data-ds-dark-theme] :global(.tk-dv-tree-input):focus-within {
+  border-color: var(--dsw-alias-state-business-primary);
+  background: color-mix(in srgb, rgb(226 236 250) calc(15% * var(--dsh-aqua-frost, 1)), transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-business-primary) calc(22% * var(--dsh-aqua-frost, 1)), transparent);
+}
+
 /* ---------- The scroll-to-bottom pill.
 
    When the transcript stops following the tail the host floats a 34px circle at

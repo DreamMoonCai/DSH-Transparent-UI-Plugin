@@ -3303,6 +3303,30 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
   --dsw-alias-hovercard-label-tertiary: var(--dsw-alias-label-tertiary);
 }
 
+/* ... EXCEPT when the card is only a frame around a diff preview.
+
+   The host nests two surfaces here, and the DevTools tree makes the mistake
+   plain:
+
+     div.VPSRGW_card.VPSRGW_preview        <- the hover primitive, 94% white here
+       div.HOHHba_preview[data-changes-hover-preview]   <- the diff plate
+
+   The compact variant above is a card IN ITS OWN RIGHT, which is why its fill
+   is dense. The preview variant is the opposite: a positioned frame whose whole
+   job is to hold the diff surface, and painting it laid an opaque plate over the
+   glass the inner element already wore. The frame draws nothing; the inner card
+   is the surface.
+
+   `:has([data-changes-hover-preview])` identifies the variant by what it
+   CONTAINS rather than by the hashed `VPSRGW_preview` class, which a rename
+   would take away. */
+[data-dsh-float] [style*='--dsh-hover-preview-fade']:has([data-changes-hover-preview]) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 [data-dsh-float] body[data-ds-dark-theme] [style*='--dsh-hover-preview-fade'] {
   border-color: rgba(148, 180, 220, 0.2);
   background: color-mix(in srgb, rgb(16 26 39) calc(94% * var(--dsh-aqua-frost, 1)), transparent);
@@ -3313,6 +3337,16 @@ html[data-dsh-float][data-dsh-aqua] body[data-ds-dark-theme] :not(pre) > code {
   --dsw-alias-hovercard-label-secondary: var(--dsw-alias-label-secondary);
   --dsw-alias-hovercard-label-tertiary: var(--dsw-alias-label-tertiary);
 }
+/* One attribute more than the rule above, so it wins in dark mode too: that
+   rule is (0,3,1) and a frame rule without `body[data-ds-dark-theme]` is only
+   (0,3,0), so the plate came back on a dark theme. */
+[data-dsh-float] body[data-ds-dark-theme] [style*='--dsh-hover-preview-fade']:has([data-changes-hover-preview]) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 
 /* ---------- The diff preview that opens over the transcript.
 

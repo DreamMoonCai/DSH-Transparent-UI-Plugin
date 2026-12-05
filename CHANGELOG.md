@@ -155,6 +155,14 @@
   `--dsw-alias-card-fill` alone left its header on the resolved value; and the
   diff preview's header was addressed as a `header` element when it is a `div`,
   so that rule matched nothing.
+- Stop the hover card that frames a diff preview from painting over it. The host
+  nests two surfaces — `div.VPSRGW_card.VPSRGW_preview` wraps
+  `div.HOHHba_preview[data-changes-hover-preview]` — and the compact hover card
+  rule (94% white, dense on purpose, because that variant is a card in its own
+  right) matched the outer frame too. The frame variant draws nothing now: the
+  inner card is the surface. `:has([data-changes-hover-preview])` picks it out by
+  what it contains rather than by the hashed class, and a dark counterpart carries
+  one more compound so the dark card rule cannot repaint it.
 - Declare the repository topics and package keywords. The storefront and npm
   both read them, and only `theme` was set.
 - Point the package metadata at this fork. The manifest's `repository`, the lockfile's root entry and both install snippets still named `realhenrylan/DSH-Transparent-UI-Plugin`, so `dsh plugin add` from this repo followed the upstream sources instead of the tree that carries these changes. A `screenshots.json` is declared next to the manifest as well, which is what this repository's own storefront reads.
